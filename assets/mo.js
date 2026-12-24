@@ -72,7 +72,7 @@ window.DLE = { mo: [], ve: [] };
     const cup = p < .845 ? 0 : p < .85 ? .75 : p < .855 ? .2 : 1; [1, em(doan(g, 7, 9.6)), em(doan(g, 15.6, 18)), cup].forEach((o, i) => { n.lp[i].style.opacity = o; n.lp[i].style.visibility = o ? '' : 'hidden'; });
     n.dem.style.opacity = cup === 1 ? 0 : em(doan(g, 18.3, 20.8)) * .6;
     // mặt trời mọc sau đồi bên trái, lên cao rồi lặn cạnh cột điện
-    const k = (g - 5.75) / 12.35, x = w * pha(m1() ? .49 : .535, .79, k), y = h * (.468 - Math.sin(Math.PI * kep(k, -.1, 1.1)) * (m1() ? .22 : .335)), thap = 1 - em(kep(Math.sin(Math.PI * kep(k)) * 2.2)), co = g < 18.6;
+    const k = (g - 5.75) / 12.35, x = w * pha(m1() ? .49 : .56, .79, k), y = h * (.468 - Math.sin(Math.PI * kep(k, -.1, 1.1)) * (m1() ? .22 : Math.min(.335, .468 - (Math.max(0, h - n.mk.clientHeight) + 84) / h))), thap = 1 - em(kep(Math.sin(Math.PI * kep(k)) * 2.2)), co = g < 18.6;
     n.mt.style.transform = n.quang.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; n.mt.style.visibility = n.quang.style.visibility = co ? '' : 'hidden'; n.mt.style.setProperty('--am', thap.toFixed(3)); n.quang.style.opacity = co ? (.45 + thap * .5) * (1 - em(doan(g, 18, 18.6))) : 0;
     // pin nạp và xả
     const v = noi(SAC, g); n.nap.forEach((r, i) => { const [a, b] = [[1112, 1424], [1078, 1362], [1046, 1296]][i]; r.setAttribute('y', (b - (b - a) * v / 100).toFixed(1)); }); n.pt.textContent = Math.round(v) + '%'; n.th.style.transform = `scaleX(${(v / 100).toFixed(3)})`;
