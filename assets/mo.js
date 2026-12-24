@@ -5,11 +5,13 @@ window.DLE = { mo: [], ve: [] };
   const kep = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), doan = (p, a, b) => kep((p - a) / (b - a)), em = t => t * t * (3 - 2 * t), pha = (a, b, t) => a + (b - a) * t;
   const T = (e, x, y, s) => { e.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)${s === undefined ? '' : ` scale(${s.toFixed(4)})`}`; };
   const GOC = root.dataset.assets, R = 580 / 1900, KHE = .505, SAN = .543; // tỉ lệ xe, chỗ đặt tủ, mặt sàn xe
-  let m = null, ngay = null;
+  let m = null, ngay = null, tp = null, kv = null;
 
   DLE.mo.push(p => {
-    m = null; ngay = null; const e = $('[data-mo]', p), g = $('[data-ngay]', p);
-    if (g && dong) ngay = { e: g, k: -1, li: $$('ol li', g), b: $$('.gio1 b', g) };
+    m = null; ngay = null; const e = $('[data-mo]', p), g = $('[data-nd]', p), t = $('[data-tp]', p);
+    tp = t && dong ? { e: t, o: $$('i', t), s: $('[data-tpp]', t), v: -1 } : null;
+    if (g) { const q = s => $(s, g); ngay = { e: g, mk: q('.mk'), sc: q('.sc'), lp: $$('.lp', g), hd: q('.hd'), ke: q('.ke'), li: $$('.ke li', g), gio: q('.gio2'), mt: q('.mattroi'), quang: q('.quang'), dem: q('.dem1'), nap: $$('[data-nap]', g), pt: q('[data-pt]'), th: q('[data-thanh]'), n2: q('.n2'), n3: q('.n3'), vach: q('.moc2 b'), nut: $$('[data-den]', g), p: -1 };
+      ngay.nut.forEach((b, i) => b.onclick = () => scrollTo({ top: g.offsetTop + NUT[i] * (g.offsetHeight - ngay.mk.offsetHeight), behavior: 'smooth' })); if (!dong) venang(.02, 1); }
     if (!e || !dong) return;
     const q = s => $(s, e); m = { e, mk: q('.mk'), h1: q('h1'), chu: [q('.t1'), ...$$('.to b', e), q('.t2'), q('.moi1')], khe: q('[data-khe]'), canh: q('.canhx'), anh: q('.canhx img'), cot: q('.daycot'), nen: q('.nen'), vach: q('.vach'), xe: q('.xe'), banh: $$('.banh i', e), nhoe: $$('.nhoe', e), treo: q('.treo'), lac: q('.lac'), moc: q('.moccau'), tu: q('.tu1'), tin: q('.tin'), bai: $$('.tin article', e), toi: q('.toi'), phong: q('.phong'), qua: q('.qua'), p: -1 };
     m.qua.onclick = () => scrollTo({ top: e.offsetTop + e.offsetHeight - innerHeight, behavior: 'auto' });
@@ -61,8 +63,45 @@ window.DLE = { mo: [], ve: [] };
     m.toi.style.opacity = em(doan(p, .68, .78)) * .72; const f = doan(p, .885, .935), den = f <= 0 ? 0 : f < .16 ? .5 : f < .3 ? .08 : f < .46 ? .8 : f < .6 ? .3 : 1; m.phong.style.opacity = den; m.phong.style.visibility = den ? 'visible' : 'hidden'; m.phong.classList.toggle('on', f > .6);
     m.treo.style.visibility = m.xe.style.visibility = ra >= 1 ? 'hidden' : ''; m.qua.classList.toggle('on', p > .1 && p < .86);
   }
+  // Trang năng lượng: cuộn là thời gian trôi. MOC đổi tiến độ cuộn thành giờ, các hàm còn lại chỉ phụ thuộc vào giờ.
+  const MOC = [[0, 6], [.09, 6.2], [.15, 6.5], [.27, 6.9], [.38, 11.6], [.42, 12], [.53, 12.8], [.63, 18], [.665, 18.25], [.765, 18.9], [.845, 21.2], [.86, 21.233], [1, 21.35]], SAC = [[6, 22], [6.9, 20], [9, 34], [12, 76], [14.5, 100], [17.4, 100], [18.25, 90], [21.23, 46], [21.35, 40]], NUT = [.17, .43, .68, .9];
+  const noi = (b, x) => { let i = 1; while (i < b.length - 1 && x > b[i][0]) i++; const [a, u] = b[i - 1], [c, v] = b[i]; return u + (v - u) * kep((x - a) / (c - a)); };
+  function venang(p) {
+    const n = ngay, g = noi(MOC, p), W = n.mk.clientWidth, w = n.sc.clientWidth, h = n.sc.clientHeight;
+    // bốn ảnh cùng góc máy chồng lên nhau, ảnh sau hiện dần theo giờ; lúc mất điện thì tắt phụt, chớp một nhịp
+    const cup = p < .845 ? 0 : p < .85 ? .75 : p < .855 ? .2 : 1; [1, em(doan(g, 7, 9.6)), em(doan(g, 15.6, 18)), cup].forEach((o, i) => { n.lp[i].style.opacity = o; n.lp[i].style.visibility = o ? '' : 'hidden'; });
+    n.dem.style.opacity = cup === 1 ? 0 : em(doan(g, 18.3, 20.8)) * .6;
+    // mặt trời mọc sau đồi bên trái, lên cao rồi lặn cạnh cột điện
+    const k = (g - 5.75) / 12.35, x = w * pha(m1() ? .49 : .535, .79, k), y = h * (.468 - Math.sin(Math.PI * kep(k, -.1, 1.1)) * (m1() ? .22 : .335)), thap = 1 - em(kep(Math.sin(Math.PI * kep(k)) * 2.2)), co = g < 18.6;
+    n.mt.style.transform = n.quang.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; n.mt.style.visibility = n.quang.style.visibility = co ? '' : 'hidden'; n.mt.style.setProperty('--am', thap.toFixed(3)); n.quang.style.opacity = co ? (.45 + thap * .5) * (1 - em(doan(g, 18, 18.6))) : 0;
+    // pin nạp và xả
+    const v = noi(SAC, g); n.nap.forEach((r, i) => { const [a, b] = [[1112, 1424], [1078, 1362], [1046, 1296]][i]; r.setAttribute('y', (b - (b - a) * v / 100).toFixed(1)); }); n.pt.textContent = Math.round(v) + '%'; n.th.style.transform = `scaleX(${(v / 100).toFixed(3)})`;
+    const tt = g < 8.6 ? 0 : g < 16.6 ? 1 : p < .845 ? 2 : 3; if (tt !== n.tt) { n.tt = tt; n.e.dataset.tt = 'stdm'[tt]; n.li.forEach((l, i) => l.classList.toggle('on', i === tt)); n.nut.forEach((b, i) => b.setAttribute('aria-pressed', i === tt)); }
+    if (!dong) return;
+    const ph = Math.round(g * 60), gio = String(ph / 60 | 0).padStart(2, '0') + ':' + String(ph % 60).padStart(2, '0'); if (gio !== n.g) n.gio.textContent = n.g = gio;
+    const ra = em(doan(p, .05, .12)), vaoo = em(doan(p, .1, .155)); n.hd.style.opacity = 1 - ra; n.hd.style.visibility = ra > .98 ? 'hidden' : ''; T(n.hd, 0, -ra * 70); n.ke.style.opacity = vaoo; n.ke.style.visibility = vaoo < .02 ? 'hidden' : ''; n.e.classList.toggle('ro', p > .09); n.vach.style.transform = `scaleX(${doan(p, .15, .92).toFixed(4)})`;
+    // khung dọc: máy quay lia từ nhà xưởng sang tủ pin rồi ra lưới điện; khung ngang: lùi nhẹ
+    if (m1()) { const lia = (w - W) * noi([[0, .34], [.15, .3], [.27, .3], [.4, .46], [.53, .5], [.66, .42], [.8, .44], [.87, .86], [.94, .86], [1, .34]], p); n.sc.style.transform = `translate3d(${(-lia).toFixed(1)}px,0,0)`; [[n.n2, .547, 80], [n.n3, .876, 74]].forEach(([e, t, r]) => { const c = w * t - lia; e.style.marginLeft = (kep(c, r + 8, W - r - 8) - c).toFixed(1) + 'px'; }); } else { const z = 1.07 - .07 * em(doan(p, 0, .3)); n.sc.style.transform = `translate3d(-50%,0,0) scale(${z.toFixed(4)})`; }
+  }
+  const m1 = () => dong && matchMedia('(max-width:699px),(max-aspect-ratio:4/5)').matches;
+  // Key visual ở chân trang: chữ vươn từ thấp lên cao theo thanh cuộn, dây điện căng theo đầu chữ
+  const SO = /-?\d+(?:\.\d+)?/g;
+  const dokv = () => {
+    const s = $$('[data-kv] svg').find(x => x.getBoundingClientRect().width); if (!s || !dong) { kv = null; return; }
+    // màn hình rộng: đẩy hàng chữ vào thẳng lề nội dung của trang
+    const d = JSON.parse(s.dataset.kvs); if (d.ten === 'n') { d.x = Math.max(d.x, ((innerWidth - 1440) / 2) * 2986 / innerWidth); $('.kc', s).parentNode.setAttribute('transform', `translate(${d.x} ${d.y}) scale(${d.k})`); $$('text', s).forEach(t => t.setAttribute('x', d.x + 3)); }
+    kv = { e: s, v: -1, d, su: $$('.ks', s), day: $$('.kd', s), chu: $$('.kc', s).map(c => { const b = c.dataset.b || (c.dataset.b = c.getAttribute('d')); return { c, khuon: b.split(SO), a: c.dataset.a.match(SO).map(Number), b: b.match(SO).map(Number) }; }) };
+  };
+  const vuon = v => {
+    const d = kv.d, q = kv.chu.map((_, i) => em(kep(v * 1.7 - i * .1))), D = d.p.map(([x, y, dy], i) => [d.x + x * d.k, d.y - (-y + dy * q[i]) * d.k - 44 * d.su]), M = [...d.tu, ...D, ...d.den];
+    kv.chu.forEach((k, i) => { let o = k.khuon[0]; for (let j = 0; j < k.b.length; j++) o += (k.a[j] + (k.b[j] - k.a[j]) * q[i]).toFixed(1) + k.khuon[j + 1]; k.c.setAttribute('d', o); kv.su[i].setAttribute('transform', `translate(${D[i][0].toFixed(1)} ${D[i][1].toFixed(1)}) scale(${d.su})`); });
+    const w = M.map(([a, b], i) => { if (!i) return `M${a} ${b}`; const [u, z] = M[i - 1]; return `Q${((a + u) / 2).toFixed(1)} ${((b + z) / 2 + Math.hypot(a - u, b - z) * .16).toFixed(1)} ${a.toFixed(1)} ${b.toFixed(1)}`; }).join(''); kv.day.forEach(e => e.setAttribute('d', w));
+  };
+  dokv(); addEventListener('resize', dokv);
   DLE.ve.push(moi => {
+    if (kv && moi) { const r = kv.e.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { const v = kep((innerHeight - r.top) / Math.min(r.height * 1.12, innerHeight * .98)); if (v !== kv.v) { kv.v = v; vuon(v); } } }
     if (m) { const r = m.e.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { if (Math.abs(m.mk.clientHeight - m.H) > 90 || m.mk.clientWidth !== m.W) do_(); const d = parseFloat(getComputedStyle(root).getPropertyValue('--dau')) || 72, p = kep((d - r.top) / Math.max(1, r.height - m.H)); if (p !== m.p || p < .2) { m.p = p; ve(p, performance.now()); } } }
-    if (ngay && moi) { const r = ngay.e.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { const k = Math.min(3, Math.floor(kep(-r.top / Math.max(1, r.height - innerHeight)) * 4)); if (k !== ngay.k) { ngay.k = k; ngay.e.dataset.tt = ngay.li[k].dataset.k1; [ngay.li, ngay.b].forEach(a => a.forEach((x, i) => x.classList.toggle('on', i === k))); } } }
+    if (ngay && dong) { const r = ngay.e.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { const d = parseFloat(getComputedStyle(root).getPropertyValue('--dau')) || 72, p = kep((d - r.top) / Math.max(1, r.height - ngay.mk.clientHeight)); if (p !== ngay.p || moi) { ngay.p = p; venang(p); } } }
+    if (tp && moi) { const r = tp.e.getBoundingClientRect(), v = Math.round(kep((innerHeight * .92 - r.top) / (Math.min(r.height, innerHeight) * .95)) * 100); if (v !== tp.v) { tp.v = v; tp.s.textContent = v; tp.o.forEach((o, i) => o.classList.toggle('on', v / 100 * 16 > +o.style.getPropertyValue('--n') + .5)); } }
   });
 }
