@@ -1,10 +1,12 @@
 // Điều khiển toàn trang: giờ thật, bộ lọc, tìm kiếm, biểu mẫu.
 {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const root = document.documentElement, still = matchMedia('(prefers-reduced-motion:reduce)').matches, ASSET = root.dataset.assets;
+  const root = document.documentElement, still = !document.documentElement.classList.contains('dong'), ASSET = root.dataset.assets;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), vh = () => innerHeight;
   let page, slides = [], steps = [], flows = [], poles = null, dirty = true, lastY = 0;
   root.classList.add('js');
+
+  $('.foot [data-cd]').textContent = still ? 'Bật chuyển động' : 'Tắt chuyển động';
 
   /* ---- giờ của ảnh nền ---- */
   let chosen = null;
@@ -52,6 +54,7 @@
   document.addEventListener('click', e => {
     const t = e.target.closest('button,a'); if (!t) return;
     if (t.dataset.xuong) { e.preventDefault(); if (t.dataset.nhom) filter($('[data-filter="#nlist"]', page), t.dataset.nhom); const m = $(t.dataset.xuong, page); scrollTo({ top: m.getBoundingClientRect().top + scrollY - $('[data-top]').offsetHeight, behavior: still ? 'auto' : 'smooth' }); return; }
+    if (t.dataset.cd !== undefined) { try { localStorage.setItem('chuyendong', t.dataset.cd || (still ? '1' : '0')); } catch { } if (t.dataset.cd === '0') root.classList.remove('hoidong'); else { scrollTo(0, 0); location.reload(); } return; }
     if (t.dataset.gio !== undefined) { chosen = t.dataset.gio === '' ? null : +t.dataset.gio; clock(); }
     if (t.dataset.f !== undefined) filter(t.closest('[data-filter]'), t.dataset.f);
     if (t.matches('#nav a')) { t.blur(); $('[data-top]').classList.add('shut'); }

@@ -1,6 +1,6 @@
 // Hồ sơ lật trang: mỗi tờ giấy gồm nhiều dải ghép lại nên cong được khi lật; kéo, bấm, phím mũi tên, vuốt đều lật.
 {
-  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], still = !document.documentElement.classList.contains('dong');
   const kep = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), so = i => String(i).padStart(2, '0'), DAI = 10;
   let L = null; const kho = new Map();
 

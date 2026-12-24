@@ -18,7 +18,7 @@ window.DLE = { mo: [], ve: [] };
   addEventListener('resize', () => m && do_());
 
   function do_() { // đo khung hình, chỉ chạy khi mở trang hoặc đổi cỡ
-    if (!m) return; const W = m.W = m.mk.clientWidth, H = m.H = m.mk.clientHeight, doc = W < 700 || W < H * .8;
+    if (!m) return; const W = m.W = m.mk.clientWidth, H = m.H = m.mk.clientHeight, doc = matchMedia('(max-width:699px),(max-aspect-ratio:4/5)').matches;
     m.doc = doc; m.yR = Math.round(H * (doc ? .5 : H < 520 ? .6 : .63));
     // chữ lớn
     const le = parseFloat(getComputedStyle(m.h1).paddingLeft), S = doc ? (W - le * 2) / 3.12 : Math.min((W - le * 2) / 2.72, (H - (H < 520 ? 120 : 262)) / 1.2); m.e.style.setProperty('--S', S.toFixed(1) + 'px');
