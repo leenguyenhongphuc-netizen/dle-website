@@ -14,9 +14,11 @@
   addEventListener('resize', () => L && do_());
   document.addEventListener('keydown', ev => { if (!L || !L.e.isConnected || !L.e.offsetParent || ev.target.closest('input,textarea,select,[data-rail]') || $('dialog[open]')) return; const r = L.e.getBoundingClientRect(); if (r.bottom < 200 || r.top > innerHeight * .6) return; if (ev.key === 'ArrowRight') { ev.preventDefault(); lat(1); } if (ev.key === 'ArrowLeft') { ev.preventDefault(); lat(-1); } });
 
-  const url = i => i >= 1 && i <= L.n ? `${L.goc}${so(i)}.webp` : '', nap = i => { const u = url(i); if (u && !kho.has(u)) { const im = new Image(); im.src = u; kho.set(u, im); } };
+  const url = i => i >= 1 && i <= L.n ? `${L.goc}${so(i)}.webp?${L.e.dataset.ban}` : '', nap = i => { const u = url(i); if (u && !kho.has(u)) { const im = new Image(); im.src = u; kho.set(u, im); } };
   // máy tính: mỗi tờ hai mặt là hai trang; điện thoại dọc: mỗi tờ một trang, mặt sau để trắng
-  const truoc = k => L.don ? k + 1 : 2 * k + 1, sau = k => L.don ? 0 : 2 * k + 2, max = () => L.don ? L.n - 1 : L.n / 2;
+  const truoc = k => L.don ? k + 1 : 2 * k + 1, sau = k => L.don ? 0 : 2 * k + 2, max = () => L.don ? L.n - 1 : L.n >> 1;
+  // số trang chẵn thì lật hết là gập bìa sau; số lẻ thì dừng ở hai trang cuối đang mở
+  const gapsau = c => !L.don && L.n % 2 === 0 && c >= max();
   const nen = (e, i) => { const u = url(i); e.style.backgroundImage = u ? `url(${u})` : 'none'; e.classList.toggle('trang', !u); };
   function do_() {
     const W = L.ban.clientWidth, H = innerHeight, tr = L.don === undefined ? 1 : dangxem(), don = W < 760; L.don = don;
@@ -24,18 +26,18 @@
     L.to.forEach(t => t.e.remove()); L.to = []; L.cur = don ? tr - 1 : Math.floor(tr / 2); L.lech = lechDich(L.cur); nghi(); xep();
   }
   const dangxem = () => L.don ? L.cur + 1 : Math.min(L.n, Math.max(1, 2 * L.cur + (L.cur ? 0 : 1)));
-  const lechDich = c => L.don ? -.25 : c <= 0 ? -.25 : c >= max() ? .25 : 0;
+  const lechDich = c => L.don ? -.25 : c <= 0 ? -.25 : gapsau(c) ? .25 : 0;
   // hai mặt nằm yên bên dưới các tờ đang lật
   function nghi() {
     const a = L.to.length ? Math.min(...L.to.map(t => t.k)) : L.cur, b = L.to.length ? Math.max(...L.to.map(t => t.k2)) + 1 : L.cur;
-    L.mt.hidden = L.don || a <= 0; if (!L.mt.hidden) nen(L.mt, sau(a - 1)); L.mp.hidden = b >= L.n / (L.don ? 1 : 2); if (!L.mp.hidden) nen(L.mp, truoc(b));
+    L.mt.hidden = L.don || a <= 0; if (!L.mt.hidden) nen(L.mt, sau(a - 1)); L.mp.hidden = b >= (L.don ? L.n : Math.ceil(L.n / 2)); if (!L.mp.hidden) nen(L.mp, truoc(b));
     for (let i = -3; i < 5; i++) nap(dangxem() + i);
   }
   function xep() {
-    const c = L.cur, tr = dangxem(); L.e.style.setProperty('--dt', kep(c / max())); L.sach.classList.toggle('dong1', !L.don && (c === 0 || c === max())); L.sach.classList.toggle('don', L.don);
-    L.chu.textContent = L.don ? `Trang ${tr} / ${L.n}` : c === 0 ? 'Bìa' : c === max() ? 'Bìa sau' : `Trang ${tr} – ${tr + 1} / ${L.n}`;
+    const c = L.cur, tr = dangxem(); L.e.style.setProperty('--dt', kep(c / max())); L.sach.classList.toggle('dong1', !L.don && (c === 0 || gapsau(c))); L.sach.classList.toggle('don', L.don);
+    L.chu.textContent = L.don ? `Trang ${tr} / ${L.n}` : c === 0 ? 'Bìa' : gapsau(c) ? 'Bìa sau' : `Trang ${tr} – ${tr + 1} / ${L.n}`;
     let k = 0; const cuoi = L.don ? tr : Math.min(L.n, tr + (c ? 1 : 0)); L.tab.forEach((b, i) => { if (+b.dataset.toi <= cuoi) k = i; }); L.tab.forEach((b, i) => { b.classList.toggle('on', i === k); b.setAttribute('aria-pressed', i === k); }); if (L.tk !== k) { L.tk = k; const t = L.tab[k], h = t.parentNode; h.scrollTo({ left: t.offsetLeft - h.clientWidth / 2 + t.offsetWidth / 2, behavior: 'smooth' }); }
-    L.nho.forEach((b, i) => b.classList.toggle('on', i + 1 === tr || !L.don && c && c < max() && i === tr)); const b = L.nho[tr - 1]; if (b) L.hop.scrollTo({ left: b.offsetLeft - L.hop.clientWidth / 2 + b.offsetWidth, behavior: still ? 'auto' : 'smooth' });
+    L.nho.forEach((b, i) => b.classList.toggle('on', i + 1 === tr || !L.don && c && !gapsau(c) && i === tr)); const b = L.nho[tr - 1]; if (b) L.hop.scrollTo({ left: b.offsetLeft - L.hop.clientWidth / 2 + b.offsetWidth, behavior: still ? 'auto' : 'smooth' });
     $('[data-lui]', L.e).disabled = c <= 0; $('[data-toi1]', L.e).disabled = c >= max();
   }
   // một tờ giấy: chuỗi dải lồng nhau quanh gáy sách
