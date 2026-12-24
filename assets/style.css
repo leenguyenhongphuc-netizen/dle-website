@@ -190,7 +190,7 @@ html:not(.dong) *,html:not(.dong) *::before,html:not(.dong) *::after{animation:n
 @media(max-width:600px){.phong img{height:480px}.nlh .in{padding-bottom:88px}.dong .moi1{padding-bottom:78px}.dong .phong>div{bottom:86px}.dong .ngay1 .in{padding-bottom:78px}}
 /* điện cho từng loại công trình: sáu dải ảnh */
 .lvuc .dau{margin-bottom:clamp(28px,3vw,48px)}
-.lv6{display:flex;gap:6px;height:clamp(460px,68vh,680px);container-type:inline-size;padding-inline:var(--g)}
+.lv6{display:flex;gap:6px;height:clamp(460px,68vh,680px);container-type:inline-size;padding-inline:var(--le)}
 .lv6 a{position:relative;flex:1 1 0;min-width:0;overflow:hidden;color:#fff;text-decoration:none;background:var(--dam);transition:flex-grow .75s cubic-bezier(.2,.8,.2,1)}
 .lv6 a.on{flex-grow:6}
 .lv6 img{position:absolute;left:50%;top:0;height:100%;width:max(56cqw,100%);max-width:none;transform:translateX(-50%);object-fit:cover}
@@ -213,7 +213,7 @@ html:not(.dong) *,html:not(.dong) *::before,html:not(.dong) *::after{animation:n
 .quote .phu{font-size:clamp(23px,1.9vw,30px);margin-top:clamp(36px,4vw,64px)}
 @media(max-width:900px){
 .mota .in{grid-template-columns:minmax(0,1fr)}
-.lv6{height:auto;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--g);scrollbar-width:none;overscroll-behavior-x:contain}
+.lv6{height:auto;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--le);scrollbar-width:none;overscroll-behavior-x:contain}
 .lv6::-webkit-scrollbar{display:none}
 .lv6 a,.lv6 a.on{flex:none;width:min(82vw,440px);scroll-snap-align:start;background:var(--xam);color:var(--ink);display:flex;flex-direction:column}
 .lv6 a::after,.lv6 a.on::after,.lv6 .doc{display:none}
