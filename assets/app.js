@@ -38,7 +38,8 @@
     const h = vh(), y = scrollY; DLE.ve.forEach(f => f(dirty || y !== lastY)); if (!dirty && y === lastY) return; dirty = false; lastY = y;
     for (const s of slides) { const r = s.e.getBoundingClientRect(); if (r.top > h || r.bottom < 0) continue; let k = 0; s.li.forEach((l, i) => { if (l.getBoundingClientRect().top < h * .55) k = i; }); if (k !== s.cur) { s.cur = k; s.li.forEach((l, i) => l.classList.toggle('on', i === k)); s.im.forEach((m, i) => { m.classList.toggle('on', i === k); if (Math.abs(i - k) < 2) m.loading = 'eager'; }); } }
     steps.forEach(e => { const r = e.getBoundingClientRect(), s = clamp((h * .68 - r.top) / r.height); e.style.setProperty('--s', s.toFixed(4)); [...e.children].forEach(l => l.classList.toggle('on', l.offsetTop <= s * r.height)); });
-    flows.forEach(e => { const r = e.getBoundingClientRect(), s = innerWidth > 1280 ? clamp((h * .86 - r.top) / (h * .5)) : clamp((h * .8 - r.top) / r.height); e.style.setProperty('--s', s.toFixed(4)); [...e.children].forEach((l, i, a) => l.classList.toggle('on', s * a.length > i + .15)); });
+    // tiến độ đặt ở khối cha để xe tải chạy cùng vạch vàng
+    flows.forEach(e => { const r = e.getBoundingClientRect(), s = innerWidth > 1280 ? clamp((h * .86 - r.top) / (h * .5)) : clamp((h * .8 - r.top) / r.height); (e.closest('.duong') || e).style.setProperty('--s', s.toFixed(4)); [...e.children].forEach((l, i, a) => l.classList.toggle('on', s * a.length > i + .15)); });
     if (poles) { let k = 0; poles.ch.forEach((s, i) => { if (s.getBoundingClientRect().top < h * .4) k = i; }); if (k !== poles.k) { poles.k = k; poles.a.forEach((a, i) => { a.classList.toggle('nay', i === k); i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }); const a = poles.a[k]; if (a) poles.rail.scrollTo({ left: a.offsetLeft - 60, behavior: still ? 'auto' : 'smooth' }); } }
   }
   const loop = () => { paint(); requestAnimationFrame(loop); };
@@ -79,10 +80,13 @@
     const w = bo(v).split(/\s+/).filter(Boolean), ul = $('dialog.hoptim ul'); let ds = w.length ? DS.filter(([k]) => w.every(x => k.includes(x))) : DS.slice(0, 6);
     if (w.length) ds = ds.sort((a, b) => w.every(x => bo(b[1][0]).includes(x)) - w.every(x => bo(a[1][0]).includes(x)));
     ul.replaceChildren(...ds.slice(0, 8).map(([, x]) => { const li = document.createElement('li'), a = document.createElement('a'), b = document.createElement('b'), s = document.createElement('span'); a.href = x[2]; b.textContent = x[0]; s.textContent = x[1]; if (x[3]) a.dataset.loc = x[3]; a.append(b, s); li.append(a); return li; }));
-    if (!ds.length) { const li = document.createElement('li'), p = document.createElement('p'); p.textContent = 'Chưa có mục nào khớp. Bạn thử từ khác, hoặc gọi 0985 137 731 để hỏi trực tiếp.'; li.append(p); ul.append(li); }
+    if (!ds.length) { const li = document.createElement('li'), p = document.createElement('p'); p.textContent = 'Chưa tìm thấy nội dung phù hợp. Bạn hãy thử từ khóa khác hoặc gọi 0985 137 731 để được hỗ trợ.'; li.append(p); ul.append(li); }
   }
   $('#q').addEventListener('input', e => tim(e.target.value)); $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('dialog.hoptim li a')?.click(); } });
   // rê chuột vào tên sản phẩm thì ảnh bên phải đổi theo
+  // dải lĩnh vực: rê chuột, chạm hoặc dùng phím Tab để mở từng dải
+  const molv = e => { const a = e.target.closest?.('[data-lv] a'); if (!a || a.classList.contains('on') || matchMedia('(max-width:900px)').matches) return; if (e.type === 'click') e.preventDefault(), e.stopImmediatePropagation(); [...a.parentNode.children].forEach(x => x.classList.toggle('on', x === a)); };
+  document.addEventListener('pointerover', e => e.pointerType === 'mouse' && molv(e)); document.addEventListener('focusin', e => e.target.matches?.(':focus-visible') && molv(e)); document.addEventListener('click', molv, true);
   const xem = e => { const a = e.target.closest?.('[data-k]'); if (!a || a.classList.contains('on')) return; const s = a.closest('[data-kham]'); $$('[data-k]', s).forEach(x => x.classList.toggle('on', x === a)); $$('.ka figure', s).forEach((f, i) => f.classList.toggle('on', i === +a.dataset.k)); };
   document.addEventListener('pointerover', xem); document.addEventListener('focusin', xem);
   const zone = e => { const z = e.target.closest?.('[data-z]'); if (z) pick(z.dataset.z, z.closest('.plan')); }; const pick = (i, s) => $$('[data-z]', s).forEach(x => x.classList.toggle('on', x.dataset.z === i));
@@ -92,8 +96,8 @@
   /* ---- biểu mẫu: soạn nội dung để gửi ---- */
   $$('[data-quote]').forEach(f => f.addEventListener('submit', e => {
     e.preventDefault(); const v = i => f.querySelector('#' + i).value.trim(), er = $('.err', f), tel = v('f-tel').replace(/\D/g, '');
-    if (!v('f-name') || tel.length < 9) { er.hidden = false; er.textContent = !v('f-name') ? 'Cho DLE biết tên của bạn.' : 'Số điện thoại chưa đủ số, bạn kiểm tra lại.'; $(!v('f-name') ? '#f-name' : '#f-tel', f).focus(); return; }
-    er.hidden = true; const txt = [`Yêu cầu báo giá gửi DLE`, `Tên: ${v('f-name')}`, `Điện thoại: ${v('f-tel')}`, v('f-site') && `Công trình: ${v('f-site')}`, `Cần: ${v('f-want')}`, v('f-msg') && `Nội dung: ${v('f-msg')}`].filter(Boolean).join('\n');
+    if (!v('f-name') || tel.length < 9) { er.hidden = false; er.textContent = !v('f-name') ? 'Vui lòng nhập họ và tên.' : 'Số điện thoại chưa đủ số, vui lòng kiểm tra lại.'; $(!v('f-name') ? '#f-name' : '#f-tel', f).focus(); return; }
+    er.hidden = true; const txt = [`Yêu cầu báo giá gửi DLE`, `Tên: ${v('f-name')}`, `Điện thoại: ${v('f-tel')}`, v('f-site') && `Công trình: ${v('f-site')}`, `Quan tâm: ${v('f-want')}`, v('f-msg') && `Nội dung: ${v('f-msg')}`].filter(Boolean).join('\n');
     const d = $('.done', f); $('pre', d).textContent = txt; const m = $('[data-mail]', d); m.href = m.href.split('?')[0] + '?subject=' + encodeURIComponent('Yêu cầu báo giá') + '&body=' + encodeURIComponent(txt); d.hidden = false; d.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }));
 

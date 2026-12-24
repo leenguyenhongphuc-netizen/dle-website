@@ -4,14 +4,14 @@ window.DLE = { mo: [], ve: [] };
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement, dong = root.classList.contains('dong');
   const kep = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), doan = (p, a, b) => kep((p - a) / (b - a)), em = t => t * t * (3 - 2 * t), pha = (a, b, t) => a + (b - a) * t;
   const T = (e, x, y, s) => { e.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)${s === undefined ? '' : ` scale(${s.toFixed(4)})`}`; };
-  const GOC = root.dataset.assets, R = 580 / 1900, KHE = .505, SAN = .5; // tỉ lệ xe, chỗ đặt tủ, mặt sàn xe
+  const GOC = root.dataset.assets, R = 580 / 1900, KHE = .505, SAN = .543; // tỉ lệ xe, chỗ đặt tủ, mặt sàn xe
   let m = null, ngay = null;
 
   DLE.mo.push(p => {
     m = null; ngay = null; const e = $('[data-mo]', p), g = $('[data-ngay]', p);
     if (g && dong) ngay = { e: g, k: -1, li: $$('ol li', g), b: $$('.gio1 b', g) };
     if (!e || !dong) return;
-    const q = s => $(s, e); m = { e, mk: q('.mk'), h1: q('h1'), chu: [q('.t1'), ...$$('.to b', e), q('.t2'), q('.moi1')], khe: q('[data-khe]'), canh: q('.canhx'), anh: q('.canhx img'), cot: q('.daycot'), nen: q('.nen'), vach: q('.vach'), xe: q('.xe'), banh: $$('.banh', e), treo: q('.treo'), lac: q('.lac'), moc: q('.moccau'), tu: q('.tu1'), tin: q('.tin'), bai: $$('.tin article', e), toi: q('.toi'), phong: q('.phong'), qua: q('.qua'), p: -1 };
+    const q = s => $(s, e); m = { e, mk: q('.mk'), h1: q('h1'), chu: [q('.t1'), ...$$('.to b', e), q('.t2'), q('.moi1')], khe: q('[data-khe]'), canh: q('.canhx'), anh: q('.canhx img'), cot: q('.daycot'), nen: q('.nen'), vach: q('.vach'), xe: q('.xe'), banh: $$('.banh i', e), nhoe: $$('.nhoe', e), treo: q('.treo'), lac: q('.lac'), moc: q('.moccau'), tu: q('.tu1'), tin: q('.tin'), bai: $$('.tin article', e), toi: q('.toi'), phong: q('.phong'), qua: q('.qua'), p: -1 };
     m.qua.onclick = () => scrollTo({ top: e.offsetTop + e.offsetHeight - innerHeight, behavior: 'auto' });
     do_(); document.fonts?.ready.then(do_); m.anh.complete || (m.anh.onload = do_);
   });
@@ -26,7 +26,7 @@ window.DLE = { mo: [], ve: [] };
     m.x0 = k.left - o.left + k.width / 2; m.h0 = k.height; m.y0 = k.top - o.top;
     // xe tải và chiếc tủ chữ I
     m.Wt = doc ? Math.min(W * 1.14, H * .8) : Math.min(W * .66, m.yR * 1.95, 1240); m.Ht = m.Wt * R; m.xe.style.width = m.Wt + 'px'; m.xT = doc ? W - m.Wt - 6 : (W - m.Wt) / 2; m.yT = m.yR - m.Ht * .955;
-    m.h1c = m.Wt * .165; m.wTu = m.h0 * 526 / 1430; m.treo.style.setProperty('--w', m.wTu + 'px'); m.treo.style.setProperty('--h', m.h0 + 'px'); m.xeR = m.Wt * .0533;
+    m.h1c = m.Wt * .165; m.wTu = m.h0 * 526 / 1430; m.treo.style.setProperty('--w', m.wTu + 'px'); m.treo.style.setProperty('--h', m.h0 + 'px'); m.xeR = m.Wt * .0532;
     m.x1 = m.Wt * KHE; m.y1 = m.yT + m.Ht * SAN - m.h1c;
     // toàn cảnh và cột điện
     const hc = Math.max(m.yR * .74, W * 1.25 / 6.19); m.anh.style.height = hc + 'px'; m.wc = hc * 4240 / 685; m.canh.style.top = m.yR - hc + 4 + 'px';
@@ -46,7 +46,9 @@ window.DLE = { mo: [], ve: [] };
     T(m.nen, 0, (1 - dang) * (H - m.yR + 8) - em(doan(p, .81, .88)) * m.yR); const lan = di * W * 4.4; m.vach.style.transform = `translate3d(${(-(lan % 120)).toFixed(1)}px,0,0)`;
     // xe
     const xX = pha(-m.Wt - 60, m.xT, xeVao) + raE * (W - m.xT + 80), rung = di > 0 && di < 1 ? Math.sin(lan / 46) * .9 : 0; T(m.xe, xX, m.yT + rung * .5);
-    const goc = (xX + lan) / m.xeR * 57.3; m.banh.forEach(b => b.style.transform = `translate(0,-50%) rotate(${goc.toFixed(1)}deg)`);
+    const goc = (xX + lan) / m.xeR * 57.3; m.banh.forEach(b => b.style.transform = `rotate(${(goc % 360).toFixed(1)}deg)`);
+    // quay nhanh thì mắt chỉ thấy vành nhoè; dừng cuộn thì bánh nét trở lại
+    const nh = kep((Math.abs(goc - (m.goc ?? goc)) - 7) / 16); m.goc = goc; m.nhoe.forEach(b => b.style.opacity = nh); clearTimeout(m.hen); if (nh) m.hen = setTimeout(() => m && m.nhoe.forEach(b => b.style.opacity = 0), 70);
     // tủ điện: chữ I rời hàng chữ, bay sang rồi hạ xuống sàn xe
     const ngang = em(doan(p, .05, .15)), ha = em(doan(p, .155, .205)), s1 = m.h1c / m.h0, s = pha(1, s1, em(doan(p, .05, .15))), cho = m.y1 - Math.min(m.yR * .26, 150), nang = em(doan(p, .03, .145));
     const x = pha(m.x0, m.xT + m.x1, ngang) + (p > .2 ? xX - m.xT : 0), y = pha(pha(m.y0, cho, nang), m.y1, ha) + (p > .2 ? rung * .5 : 0); T(m.treo, x, y, s);
