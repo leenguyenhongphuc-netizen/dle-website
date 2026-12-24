@@ -8,14 +8,12 @@
 
   $('.foot [data-cd]').textContent = still ? 'Bật chuyển động' : 'Tắt chuyển động';
 
-  /* ---- giờ của ảnh nền ---- */
-  let chosen = null;
-  function clock() {
-    DLEGio(chosen); const c = $('[data-clock]'), d = new Date();
-    c.textContent = chosen === null ? `Cảnh ở trang chủ đang theo giờ nơi bạn xem: ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}.` : 'Đang xem thử một thời điểm khác trong ngày.';
-    $$('[data-gio]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gio === (chosen === null ? '' : String(chosen))));
-  }
-  clock(); setInterval(clock, 30000);
+  /* ---- giờ của ảnh nền: theo giờ thật nơi người xem ---- */
+  DLEGio(null); setInterval(() => DLEGio(null), 30000);
+
+  /* ---- chân trang: điện thoại gập các nhóm liên kết, màn hình rộng mở sẵn ---- */
+  const hep = matchMedia('(max-width:760px)'), gap = () => $$('.chan details').forEach(d => d.open = !hep.matches);
+  gap(); hep.addEventListener('change', gap); document.addEventListener('click', e => { if (!hep.matches && e.target.closest('.chan summary')) e.preventDefault(); });
 
   /* ---- gom phần tử của trang đang mở ---- */
   function setup(p) {
@@ -51,12 +49,13 @@
   let layer = null; const openLayer = f => { try { history.pushState({ lop: 1 }, ''); } catch { } layer = f; }, closeLayer = () => { if (!layer) return; if (history.state && history.state.lop) history.back(); else { const f = layer; layer = null; f(); } };
   addEventListener('popstate', () => { if (layer) { const f = layer; layer = null; f(); } });
   const menu = o => { $('[data-top]').classList.toggle('open', o); $('.burger').setAttribute('aria-expanded', o); $('.burger').setAttribute('aria-label', o ? 'Đóng menu' : 'Mở menu'); document.body.style.overflow = o ? 'hidden' : ''; };
+  const gapmu = (m, o) => { m.classList.toggle('mo1', o); $('.mui', m).setAttribute('aria-expanded', o); };
   const xuong = q => { const e = $(q, page); if (e) scrollTo({ top: e.getBoundingClientRect().top + scrollY - $('[data-top]').offsetHeight, behavior: 'auto' }); };
   document.addEventListener('click', e => {
     const t = e.target.closest('button,a'); if (!t) return;
     if (t.dataset.xuong) { e.preventDefault(); if (t.dataset.nhom) filter($('[data-filter="#nlist"]', page), t.dataset.nhom); const m = $(t.dataset.xuong, page); scrollTo({ top: m.getBoundingClientRect().top + scrollY - $('[data-top]').offsetHeight, behavior: still ? 'auto' : 'smooth' }); return; }
     if (t.dataset.cd !== undefined) { try { localStorage.setItem('chuyendong', t.dataset.cd || (still ? '1' : '0')); } catch { } if (t.dataset.cd === '0') root.classList.remove('hoidong'); else { scrollTo(0, 0); location.reload(); } return; }
-    if (t.dataset.gio !== undefined) { chosen = t.dataset.gio === '' ? null : +t.dataset.gio; clock(); }
+    if (t.matches('.mui')) { const m = t.parentNode, o = !m.classList.contains('mo1'); $$('.mu.mo1').forEach(x => x !== m && gapmu(x, false)); gapmu(m, o); return; }
     if (t.dataset.f !== undefined) filter(t.closest('[data-filter]'), t.dataset.f);
     if (t.matches('#nav a')) { t.blur(); $('[data-top]').classList.add('shut'); }
     if (t.dataset.goto) pending = t.dataset.goto; if (t.dataset.loc) sector = t.dataset.loc; if (t.dataset.want) wanted = t.dataset.want;
