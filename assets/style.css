@@ -320,3 +320,5 @@ html:not(.dong) .ct6 .sg{opacity:1;visibility:visible}.lap .ke figure img{object
 .dantu{background:var(--xam)}.dantu figure{padding-top:clamp(36px,4vw,64px)}.dantu img{display:block;width:100%;height:auto}.dantu div.in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,4vw,72px);padding-block:clamp(36px,4vw,64px)}
 .certs.bk{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:40px;row-gap:44px}.certs.bk button{height:clamp(230px,23vw,380px)}
 @media(max-width:900px){.dantu div.in{grid-template-columns:minmax(0,1fr)}.certs.bk{grid-template-columns:1fr 1fr}}@media(max-width:699px){.certs.bk button{height:36vw;padding:8px}}
+/* số điện thoại, email của ban giám đốc */
+.lh{margin-top:6px}.lh a{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere;color:var(--navy,#15233d)}.lh a+a{margin-top:-10px;font-weight:400}.lh a:first-child{font-weight:600}

@@ -79,7 +79,7 @@
     const w = bo(v).split(/\s+/).filter(Boolean), ul = $('dialog.hoptim ul'); let ds = w.length ? DS.filter(([k]) => w.every(x => k.includes(x))) : DS.slice(0, 6);
     if (w.length) ds = ds.sort((a, b) => w.every(x => bo(b[1][0]).includes(x)) - w.every(x => bo(a[1][0]).includes(x)));
     ul.replaceChildren(...ds.slice(0, 8).map(([, x]) => { const li = document.createElement('li'), a = document.createElement('a'), b = document.createElement('b'), s = document.createElement('span'); a.href = x[2]; b.textContent = x[0]; s.textContent = x[1]; if (x[3]) a.dataset.loc = x[3]; a.append(b, s); li.append(a); return li; }));
-    if (!ds.length) { const li = document.createElement('li'), p = document.createElement('p'); p.textContent = 'Chưa tìm thấy nội dung phù hợp. Bạn hãy thử từ khóa khác hoặc gọi 0985 137 731 để được hỗ trợ.'; li.append(p); ul.append(li); }
+    if (!ds.length) { const li = document.createElement('li'), p = document.createElement('p'); p.textContent = 'Chưa tìm thấy nội dung phù hợp. Bạn hãy thử từ khóa khác hoặc gọi 0945 486 867 để được hỗ trợ.'; li.append(p); ul.append(li); }
   }
   $('#q').addEventListener('input', e => tim(e.target.value)); $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('dialog.hoptim li a')?.click(); } });
   // rê chuột vào tên sản phẩm thì ảnh bên phải đổi theo
