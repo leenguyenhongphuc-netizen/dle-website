@@ -4,7 +4,7 @@ window.DLE = { mo: [], ve: [] };
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement, dong = root.classList.contains('dong');
   const kep = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), doan = (p, a, b) => kep((p - a) / (b - a)), em = t => t * t * (3 - 2 * t), pha = (a, b, t) => a + (b - a) * t;
   const T = (e, x, y, s) => { e.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)${s === undefined ? '' : ` scale(${s.toFixed(4)})`}`; };
-  const GOC = root.dataset.assets, R = 580 / 1900, KHE = .505, SAN = .543; // tỉ lệ xe, chỗ đặt tủ, mặt sàn xe
+  const GOC = root.dataset.assets, R = 580 / 1900, KHE = .51, SAN = .543; // tỉ lệ xe, chỗ đặt tủ, mặt sàn xe
   let m = null, ngay = null, tp = null, kv = null;
 
   DLE.mo.push(p => {
@@ -28,7 +28,7 @@ window.DLE = { mo: [], ve: [] };
     m.x0 = k.left - o.left + k.width / 2; m.h0 = k.height; m.y0 = k.top - o.top;
     // xe tải và chiếc tủ chữ I
     m.Wt = doc ? Math.min(W * 1.14, H * .8) : Math.min(W * .66, m.yR * 1.95, 1240); m.Ht = m.Wt * R; m.xe.style.width = m.Wt + 'px'; m.xT = doc ? W - m.Wt - 6 : (W - m.Wt) / 2; m.yT = m.yR - m.Ht * .955;
-    m.h1c = m.Wt * .165; m.wTu = m.h0 * 526 / 1430; m.treo.style.setProperty('--w', m.wTu + 'px'); m.treo.style.setProperty('--h', m.h0 + 'px'); m.xeR = m.Wt * .0532;
+    m.h1c = m.Wt * .1974; m.wTu = m.h0 * 526 / 1430; m.treo.style.setProperty('--w', m.wTu + 'px'); m.treo.style.setProperty('--h', m.h0 + 'px'); m.xeR = m.Wt * .0532;
     m.x1 = m.Wt * KHE; m.y1 = m.yT + m.Ht * SAN - m.h1c;
     // toàn cảnh và cột điện
     const hc = Math.max(m.yR * .74, W * 1.25 / 6.19); m.anh.style.height = hc + 'px'; m.wc = hc * 4240 / 685; m.canh.style.top = m.yR - hc + 4 + 'px';
@@ -40,19 +40,19 @@ window.DLE = { mo: [], ve: [] };
 
   const N = 5; // số chặng lời kể
   function ve(p, t) {
-    const { W, H } = m, di = doan(p, .23, .79), xeVao = em(doan(p, .035, .15)), ra = doan(p, .8, .885), raE = ra * ra;
+    const { W, H } = m, di = doan(p, .23, .79), xeVao = em(doan(p, .035, .15)), ra = doan(p, .785, .875), raE = ra * ra;
     // chữ bay lên
     m.chu.forEach((c, i) => { const k = em(doan(p, .004 + i * .006, .07 + i * .006)); c.style.transform = `translate3d(0,${(-k * H * .22).toFixed(1)}px,0)`; c.style.opacity = 1 - k; c.style.visibility = k > .98 ? 'hidden' : ''; });
     // cảnh dâng lên
     const dang = em(doan(p, .03, .13)); T(m.canh, -di * (m.wc - W) * .96, (1 - dang) * m.yR * .7); T(m.cot, -di * m.dc, (1 - dang) * m.yR); m.canh.style.opacity = dang; m.cot.style.opacity = dang;
-    T(m.nen, 0, (1 - dang) * (H - m.yR + 8) - em(doan(p, .81, .88)) * m.yR); const lan = di * W * 4.4; m.vach.style.transform = `translate3d(${(-(lan % 120)).toFixed(1)}px,0,0)`;
+    T(m.nen, 0, (1 - dang) * (H - m.yR + 8) - em(doan(p, .858, .886)) * m.yR); const lan = di * W * 4.4; m.vach.style.transform = `translate3d(${(-(lan % 120)).toFixed(1)}px,0,0)`;
     // xe
-    const xX = pha(-m.Wt - 60, m.xT, xeVao) + raE * (W - m.xT + 80), rung = di > 0 && di < 1 ? Math.sin(lan / 46) * .9 : 0; T(m.xe, xX, m.yT + rung * .5);
+    const xX = pha(-m.Wt - 60, m.xT, xeVao) + raE * (W - m.xT + 80 + m.Wt * 1.04), rung = di > 0 && di < 1 ? Math.sin(lan / 46) * .9 : 0; T(m.xe, xX, m.yT + rung * .5);
     const goc = (xX + lan) / m.xeR * 57.3; m.banh.forEach(b => b.style.transform = `rotate(${(goc % 360).toFixed(1)}deg)`);
     // quay nhanh thì mắt chỉ thấy vành nhoè; dừng cuộn thì bánh nét trở lại
     const nh = kep((Math.abs(goc - (m.goc ?? goc)) - 7) / 16); m.goc = goc; m.nhoe.forEach(b => b.style.opacity = nh); clearTimeout(m.hen); if (nh) m.hen = setTimeout(() => m && m.nhoe.forEach(b => b.style.opacity = 0), 70);
     // tủ điện: chữ I rời hàng chữ, bay sang rồi hạ xuống sàn xe
-    const ngang = em(doan(p, .05, .15)), ha = em(doan(p, .155, .205)), s1 = m.h1c / m.h0, s = pha(1, s1, em(doan(p, .05, .15))), cho = m.y1 - Math.min(m.yR * .26, 150), nang = em(doan(p, .03, .145));
+    const ngang = em(doan(p, .05, .15)), ha = em(doan(p, .155, .205)), s1 = m.h1c / m.h0, s = pha(1, s1, em(doan(p, .05, .15))), cho = m.y1 - m.h1c * 1.08, nang = em(doan(p, .03, .145));
     const x = pha(m.x0, m.xT + m.x1, ngang) + (p > .2 ? xX - m.xT : 0), y = pha(pha(m.y0, cho, nang), m.y1, ha) + (p > .2 ? rung * .5 : 0); T(m.treo, x, y, s);
     const go = em(doan(p, .208, .25)); m.moc.style.transform = `translate3d(0,${(-go * (m.yR + 400) / s).toFixed(1)}px,0)`; m.moc.style.visibility = go > .99 ? 'hidden' : '';
     const bien = (1 - em(doan(p, .15, .2))); m.lac.style.transform = bien ? `rotate(${(Math.sin(t / 1150) * .62 * bien).toFixed(3)}deg)` : '';
