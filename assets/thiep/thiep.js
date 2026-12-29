@@ -23,7 +23,7 @@
     const ngang = vw > vh, m = ngang ? M.rong : M.dung, k = em(kep(cuon / Math.max(1, rao))); let w, x;
     if (ngang) { w = Math.max(vw / (1 + m.l + m.r), vh * 1.05); x = (vw - w) * (m.l / (m.l + m.r || 1)); }
     else { w = Math.max(vw * m.w, vh * .6); x = kep(vw / 2 - lerp(m.fx, m.fb, k) * w, vw - w, 0); }
-    const s = w / W0; let a = !ngang && m.chan ? Math.max(m.a, m.chan - dinh / s) : !ngang && m.tren ? Math.min(m.a, m.tren - (logo + 12) / s) : m.a; if (m.mo !== undefined && chay) a = lerp(m.mo, a, em(kep((dem - .5) / 3.4)));
+    const s = w / W0; let a = m.chan ? Math.max(m.a, m.chan - dinh / s) : !ngang && m.tren ? Math.min(m.a, m.tren - (logo + 12) / s) : m.a; if (m.mo !== undefined && chay) a = lerp(m.mo, a, em(kep((dem - .5) / 3.4)));
     cam = { x, y: -lerp(a, m.b, k) * s, s };
     const o = (kep(cuon / vh * 1.25) * .8).toFixed(3); if (o !== toi.o) toi.style.opacity = toi.o = o; const an = !ngang && cuon > vh * .4; if (an !== nut.an1) nut.classList.toggle('an', nut.an1 = an);
     if (!R.classList.contains('co')) { tranh.style.width = 3 * w + 'px'; tranh.style.transform = `translate3d(${(x - w).toFixed(1)}px,${cam.y.toFixed(1)}px,0)`; }

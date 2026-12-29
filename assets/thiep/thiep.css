@@ -61,7 +61,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(orientation:portrait){.khach .canh::after{content:"";position:absolute;inset:0 0 auto;height:96px;background:linear-gradient(var(--nen) 10%,color-mix(in srgb,var(--nen) 45%,transparent) 45%,transparent)}}
 @media(orientation:portrait) and (max-height:700px){.khach .dau .am{display:none}}
 @media(orientation:landscape){
-.khach .man{background:linear-gradient(90deg,transparent 34%,color-mix(in srgb,var(--nen) 90%,transparent) 55%,var(--nen) 72%)}
+.khach .man{background:linear-gradient(90deg,transparent 42%,color-mix(in srgb,var(--nen) 55%,transparent) 51%,var(--nen) 57%)}
 .khach .dau{align-items:center;justify-content:center;gap:clamp(10px,3.4vh,40px);margin-left:54vw;padding:16px 3vw 16px 0}.khach .dau .logo{position:static;width:clamp(84px,15vh,170px)}.khach .dau .chu{margin:0}
 .khach h1{font-size:min(3.45vw,8vh);white-space:nowrap}.khach .tenk{font-size:clamp(20px,min(2.7vw,5.6vh),56px)}.khach .cty{font-size:clamp(16px,min(1.62vw,3.5vh),34px)}.khach .dau .ngay{margin-top:clamp(4px,1.6vh,18px)}.khach .dau .ngay time{font-size:clamp(24px,min(3.2vw,6.6vh),66px)}
 .khach .xuong{position:absolute;bottom:8px;left:-4vw;margin-left:-24px}}
