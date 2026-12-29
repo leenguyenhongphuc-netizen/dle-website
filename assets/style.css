@@ -326,3 +326,4 @@ html:not(.dong) .ct6 .sg{opacity:1;visibility:visible}.lap .ke figure img{object
 .dong .nd .lp,.dong .vs,.dong .dem1,.dong .mo .toi,.dong .mo .phong,.dong .mo .nhoe,.dong .nd .ke,.dong .tin article{will-change:opacity}
 .dong .mo .lac,.dong .mo .moccau,.dong .mo .vach,.dong .mattroi,.dong .quang,.dong .nd .hd,.dong .day1,.dong .leo .khu figure,.dong .lap .lp,.dong .mh8 figure,.dong .leo .tam{will-change:transform}
 .dong .moc2 i b,.dong .nh i{will-change:transform}
+@media(max-width:699px) and (max-height:760px),(max-width:699px) and (min-aspect-ratio:3/5){.dong .moi1 .lead{display:none}}
