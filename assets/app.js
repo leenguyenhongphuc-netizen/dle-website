@@ -74,7 +74,7 @@
   $('[data-top]').addEventListener('pointerleave', e => e.currentTarget.classList.remove('shut'));
   $('dialog.zoom').addEventListener('click', e => { if (e.target.tagName !== 'BUTTON') closeLayer(); }); $$('dialog').forEach(d => d.addEventListener('cancel', e => { e.preventDefault(); closeLayer(); })); $('dialog.hoptim').addEventListener('click', e => { if (e.target === e.currentTarget && e.clientY > e.target.getBoundingClientRect().bottom) closeLayer(); });
   // tìm kiếm không phân biệt dấu
-  const bo = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'), DS = (window.DLETIM || []).map(x => [bo(x[0] + ' ' + x[1]), x]);
+  const bo = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'), DS = (window.DLETIM || []).filter(x => !x[4] || Date.now() >= x[4]).map(x => [bo(x[0] + ' ' + x[1]), x]);
   function tim(v) {
     const w = bo(v).split(/\s+/).filter(Boolean), ul = $('dialog.hoptim ul'); let ds = w.length ? DS.filter(([k]) => w.every(x => k.includes(x))) : DS.slice(0, 6);
     if (w.length) ds = ds.sort((a, b) => w.every(x => bo(b[1][0]).includes(x)) - w.every(x => bo(a[1][0]).includes(x)));
