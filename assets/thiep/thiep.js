@@ -127,5 +127,5 @@ c*=1.-.5*smoothstep(0.,700.,n);c=mix(c,nen,smoothstep(2250.,2600.,p.y));gl_FragC
   // chạm vào tranh: gió nổi lên, cánh mai tung ra
   addEventListener('pointerdown', e => { if (!chay || e.target.closest('a,button')) return; gieo = .9; for (let i = 0; i < 9; i++) { const p = moi({}, e.clientX + (Math.random() - .5) * 40, e.clientY + (Math.random() - .5) * 40); p.vx = (Math.random() - .5) * 420; p.vy = -Math.random() * 260; p.tuoi = .3; CANH.push(p); } });
   setTimeout(() => R.classList.add('sang'), 4500);
-  co(); khung(); batdau(); document.fonts?.ready.then(() => { co(); if (!chay) tinh(); }); window.THIEPDO = () => ({ dem, muc, co: R.classList.contains('co'), n: CANH.length });
+  co(); khung(); if (M.cho) { nhan(); window.THIEPCHAY = batdau; (dong() ? gldung().catch(() => { g = null; }) : Promise.resolve(tinh())).then(() => { window.THIEPSAN = true; }); } else batdau(); document.fonts?.ready.then(() => { co(); if (!chay) tinh(); }); window.THIEPDO = () => ({ dem, muc, co: R.classList.contains('co'), n: CANH.length });
 })();

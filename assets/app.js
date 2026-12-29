@@ -115,6 +115,6 @@
     show(key());
   } else { const s = sessionStorage; try { pending = s.getItem('loc'); wanted = s.getItem('can'); sector = s.getItem('nganh'); s.removeItem('nganh'); s.removeItem('loc'); s.removeItem('can'); addEventListener('pagehide', () => { if (sector) s.setItem('nganh', sector); if (pending) s.setItem('loc', pending); if (wanted) s.setItem('can', wanted); }); } catch { } setup(views[0]); arrive(views[0]); const goc = $('meta[name=goc]')?.content || '', p = location.pathname.slice(goc.length); back.hidden = p === '/'; back.onclick = () => { let same = false; try { same = new URL(document.referrer).origin === location.origin; } catch { } if (same && history.length > 1) history.back(); else location.href = goc + (/^\/(san-pham|nang-luong|tin-tuc|thi-cong)\/./.test(p) ? p.split('/').slice(0, 2).join('/') + '/' : '/'); }; }
   // lời chúc năm mới: bản xem thử, chỉ bật khi địa chỉ có ?tet=1. Phúc duyệt thì bỏ điều kiện này.
-  if (/[?&]tet\b/.test(location.search)) { const s = document.createElement('script'); s.src = ASSET + 'chuc.js?v=1'; document.body.append(s); }
+  if (/[?&]tet\b/.test(location.search)) { const s = document.createElement('script'); s.src = ASSET + 'chuc.js?v=3'; document.body.append(s); }
   requestAnimationFrame(loop);
 }
