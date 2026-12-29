@@ -47,7 +47,7 @@ window.DLE = { mo: [], ve: [] };
     const dang = em(doan(p, .03, .13)); T(m.canh, -di * (m.wc - W) * .96, (1 - dang) * m.yR * .7); T(m.cot, -di * m.dc, (1 - dang) * m.yR); m.canh.style.opacity = dang; m.cot.style.opacity = dang;
     T(m.nen, 0, (1 - dang) * (H - m.yR + 8) - em(doan(p, .858, .886)) * m.yR); const lan = di * W * 4.4; m.vach.style.transform = `translate3d(${(-(lan % 120)).toFixed(1)}px,0,0)`;
     // xe
-    const xX = pha(-m.Wt - 60, m.xT, xeVao) + raE * (W - m.xT + 80 + m.Wt * 1.04), rung = di > 0 && di < 1 ? Math.sin(lan / 46) * .9 : 0; T(m.xe, xX, m.yT + rung * .5);
+    const xX = pha(-m.Wt - 60, m.xT, xeVao) + raE * (W - m.xT + 80), rung = di > 0 && di < 1 ? Math.sin(lan / 46) * .9 : 0; T(m.xe, xX, m.yT + rung * .5);
     const goc = (xX + lan) / m.xeR * 57.3; m.banh.forEach(b => b.style.transform = `rotate(${(goc % 360).toFixed(1)}deg)`);
     // quay nhanh thì mắt chỉ thấy vành nhoè; dừng cuộn thì bánh nét trở lại
     const nh = kep((Math.abs(goc - (m.goc ?? goc)) - 7) / 16); m.goc = goc; m.nhoe.forEach(b => b.style.opacity = nh); clearTimeout(m.hen); if (nh) m.hen = setTimeout(() => m && m.nhoe.forEach(b => b.style.opacity = 0), 70);
