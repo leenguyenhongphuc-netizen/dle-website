@@ -3,7 +3,7 @@
   const M = window.THIEP, R = document.documentElement, $ = s => document.querySelector(s), W0 = 2400, H0 = 2620, kep = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), em = x => x * x * (3 - 2 * x), lerp = (a, b, k) => a + (b - a) * k;
   const base = $('main').dataset.assets, tranh = $('.tranh'), ve = $('#ve'), bay = $('#bay'), nut = $('.cd'), toi = $('.toi'), man = $('.man'), c = bay.getContext('2d');
   // tên khách nằm sau dấu # nên không gửi lên máy chủ: #ten=Ông Nguyễn Văn A&cty=Công ty ABC
-  const ten = $('[data-ten]'); if (ten) { try { const q = new URLSearchParams(location.hash.slice(1)), t = (q.get('ten') || '').trim().slice(0, 80), y = (q.get('cty') || '').trim().slice(0, 90); if (t) { ten.textContent = t; ten.classList.toggle('dai', t.length > 21); } if (y) { const e = $('[data-cty]'); e.textContent = y; e.hidden = $('[data-dd]').hidden = false; } } catch { } }
+  const ten = $('[data-ten]'); if (ten) { try { const q = new URLSearchParams(location.hash.slice(1)), t = (q.get('ten') || '').trim().slice(0, 80), y = (q.get('cty') || '').trim().slice(0, 90); if (t) { ten.textContent = t; ten.className = 'tenk'; ten.classList.toggle('dai', t.length > 21); } if (y) { const e = $('[data-cty]'); e.textContent = y; e.hidden = $('[data-dd]').hidden = false; } } catch { } }
   const con = $('[data-con]'); if (con) { const n = Math.ceil((new Date('2027-01-23T00:00:00+07:00') - Date.now()) / 864e5); if (n > 0) { con.textContent = n === 1 ? 'Ngày mai gặp nhau' : `Còn ${n} ngày nữa`; con.hidden = false; } }
   let logo = 0, muc = 0, dv = 1, cham = 0, khungs = 0, rao = 1; // muc: 0 đủ nét, 1 và 2 giảm nét, 3 dùng ảnh thường thay cho WebGL
   let dinh = 0, vw, vh, dpr, cam = { x: 0, y: 0, s: 1 }, cuon = 0, dem = 0, chay = false, t0 = 0, truoc = 0, gio = .3, gieo = 0, cuonTruoc = 0, vong = -9;
@@ -127,6 +127,19 @@ c*=1.-.5*smoothstep(0.,700.,n);c=mix(c,nen,smoothstep(2250.,2600.,p.y));gl_FragC
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (chay) { chay = false; R.dataset.nghi = 1; } } else if (R.dataset.nghi) { delete R.dataset.nghi; chay = true; truoc = performance.now(); requestAnimationFrame(hinh); } });
   // chạm vào tranh: gió nổi lên, cánh mai tung ra
   addEventListener('pointerdown', e => { if (!chay || e.target.closest('a,button')) return; gieo = .9; for (let i = 0; i < 9; i++) { const p = moi({}, e.clientX + (Math.random() - .5) * 40, e.clientY + (Math.random() - .5) * 40); p.vx = (Math.random() - .5) * 420; p.vy = -Math.random() * 260; p.tuoi = .3; CANH.push(p); } });
+  // nhạc nền: trình duyệt chỉ cho phát sau khi khách chạm vào trang, nên thử phát ngay, không được thì chờ cú chạm đầu tiên
+  const nh = $('.nh'); if (nh && M.nhac) {
+    const L2 = 'M4 9.5v5h3.6L12.5 19V5L7.6 9.5z', a = new Audio(); a.loop = true; a.preload = 'none'; a.src = base + M.nhac; let muon = true, keo = 0, nghi = false; try { muon = localStorage.getItem('nhacthiep') !== '0'; } catch { }
+    const hien = () => { const p = !a.paused && muon; nh.classList.toggle('bat', p); nh.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="${L2}" fill="currentColor" stroke="none"/>${p ? '<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.4a8 8 0 0 1 0 11.2"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>${p ? '' : '<span>Bật nhạc</span>'}`; nh.setAttribute('aria-label', p ? 'Tắt nhạc' : 'Bật nhạc'); };
+    const am = (den, xong) => { clearInterval(keo); keo = setInterval(() => { const v = a.volume + (den > a.volume ? .035 : -.09); if (den > a.volume ? v >= den : v <= den) { a.volume = den; clearInterval(keo); xong && xong(); } else a.volume = kep(v); }, 50); };
+    const phat = () => { if (a.paused) a.volume = 0; return a.play().then(() => { if (!muon) { a.pause(); return; } am(.75); hien(); bo(); }); };
+    const cho = e => { if (!muon || e.target.closest?.('.nh')) return; phat().catch(() => { }); }, K = ['click', 'touchend', 'keydown'], bo = () => K.forEach(k => removeEventListener(k, cho));
+    nh.onclick = () => { bo(); if (!a.paused && muon) { muon = false; hien(); am(0, () => a.pause()); } else { muon = true; phat().catch(hien); } try { localStorage.setItem('nhacthiep', muon ? '1' : '0'); } catch { } };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { nghi = !a.paused && muon; clearInterval(keo); a.pause(); } else if (nghi) { nghi = false; phat().catch(hien); } });
+    a.addEventListener('error', () => { nh.hidden = true; });
+    addEventListener('scroll', () => nh.classList.toggle('gon', scrollY > innerHeight * .3), { passive: true });
+    hien(); if (muon) { K.forEach(k => addEventListener(k, cho)); phat().catch(() => { }); } window.NHACDO = () => ({ phat: !a.paused, t: a.currentTime, to: a.volume, dai: a.duration });
+  }
   setTimeout(() => R.classList.add('sang'), 4500);
   co(); khung(); if (M.cho) { nhan(); window.THIEPCHAY = batdau; (dong() ? gldung().catch(() => { g = null; }) : Promise.resolve(tinh())).then(() => { window.THIEPSAN = true; }); } else batdau(); document.fonts?.ready.then(() => { co(); if (!chay) tinh(); }); window.THIEPDO = () => ({ dem, muc, co: R.classList.contains('co'), n: CANH.length });
 })();
