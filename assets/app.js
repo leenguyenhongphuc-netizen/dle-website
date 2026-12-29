@@ -35,9 +35,9 @@
   function paint() {
     const h = vh(), y = scrollY; DLE.ve.forEach(f => f(dirty || y !== lastY)); if (!dirty && y === lastY) return; dirty = false; lastY = y;
     for (const s of slides) { const r = s.e.getBoundingClientRect(); if (r.top > h || r.bottom < 0) continue; let k = 0; s.li.forEach((l, i) => { if (l.getBoundingClientRect().top < h * .55) k = i; }); if (k !== s.cur) { s.cur = k; s.li.forEach((l, i) => l.classList.toggle('on', i === k)); s.im.forEach((m, i) => { m.classList.toggle('on', i === k); if (Math.abs(i - k) < 2) m.loading = 'eager'; }); } }
-    steps.forEach(e => { const r = e.getBoundingClientRect(), s = clamp((h * .68 - r.top) / r.height); e.style.setProperty('--s', s.toFixed(4)); [...e.children].forEach(l => l.classList.toggle('on', l.offsetTop <= s * r.height)); });
+    steps.forEach(e => { const r = e.getBoundingClientRect(); if (r.top > h * 1.2 || r.bottom < -h * .2) return; const s = clamp((h * .68 - r.top) / r.height); e.style.setProperty('--s', s.toFixed(4)); [...e.children].forEach(l => l.classList.toggle('on', l.offsetTop <= s * r.height)); });
     // tiến độ đặt ở khối cha để xe tải chạy cùng vạch vàng
-    flows.forEach(e => { const r = e.getBoundingClientRect(), s = innerWidth > 1280 ? clamp((h * .86 - r.top) / (h * .5)) : clamp((h * .8 - r.top) / r.height); (e.closest('.duong') || e).style.setProperty('--s', s.toFixed(4)); [...e.children].forEach((l, i, a) => l.classList.toggle('on', s * a.length > i + .15)); });
+    flows.forEach(e => { const r = e.getBoundingClientRect(); if (r.top > h * 1.2 || r.bottom < -h * .2) return; const s = innerWidth > 1280 ? clamp((h * .86 - r.top) / (h * .5)) : clamp((h * .8 - r.top) / r.height); (e.closest('.duong') || e).style.setProperty('--s', s.toFixed(4)); [...e.children].forEach((l, i, a) => l.classList.toggle('on', s * a.length > i + .15)); });
     if (poles) { let k = 0; poles.ch.forEach((s, i) => { if (s.getBoundingClientRect().top < h * .4) k = i; }); if (k !== poles.k) { poles.k = k; poles.a.forEach((a, i) => { a.classList.toggle('nay', i === k); i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }); const a = poles.a[k]; if (a) poles.rail.scrollTo({ left: a.offsetLeft - 60, behavior: still ? 'auto' : 'smooth' }); } }
   }
   const loop = () => { paint(); requestAnimationFrame(loop); };
@@ -62,7 +62,7 @@
     if (t.matches('.burger')) { if ($('[data-top]').classList.contains('open')) closeLayer(); else { menu(true); openLayer(() => menu(false)); } }
     if (layer && t.matches('#nav a')) { e.preventDefault(); layer = null; menu(false); fwd = true; if (root.dataset.mode === 'spa' && t.hash === location.hash) { history.back(); scrollTo(0, 0); } else location.replace(t.href); }
     if (t.dataset.zoom) { const d = $('dialog.zoom'); $('img', d).src = t.dataset.zoom; $('img', d).alt = t.getAttribute('aria-label'); d.showModal(); openLayer(() => d.open && d.close()); }
-    if (t.matches('[data-tim]')) { const d = $('dialog.hoptim'); d.showModal(); $('#q').value = ''; tim(''); $('#q').focus(); openLayer(() => d.open && d.close()); }
+    if (t.matches('[data-tim]')) { const d = $('dialog.hoptim'); d.showModal(); $('#q').value = ''; tim(''); $('#q').focus({ preventScroll: true }); openLayer(() => d.open && d.close()); }
     if (t.matches('dialog.zoom button,dialog.hoptim button,[data-dong]')) closeLayer();
     if (t.matches('[data-taihs]')) { const d = $('dialog.taihs'); DLE.taimoi(d); d.showModal(); openLayer(() => d.open && d.close()); }
     if (t.matches('[data-phong]')) { const d = $('dialog.zoom'), [src, alt] = DLE.trangdangxem(); $('img', d).src = src; $('img', d).alt = alt; d.showModal(); openLayer(() => d.open && d.close()); }

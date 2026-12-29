@@ -8,7 +8,7 @@ b{font-weight:600;display:block}
 .canh>canvas,.canh>i{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tranh{position:absolute;left:0;top:0;display:flex;transform-origin:0 0;-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}
 .tranh img{display:block;width:33.3333%;height:auto;flex:none}.tranh .g{transform:scaleX(-1)}
-.co .tranh{display:none}#ve{visibility:hidden}.co #ve{visibility:visible}
+.dong .tranh{will-change:transform}.dong .toi{will-change:opacity}.dong .canhmai{will-change:transform}.co .tranh{display:none}#ve{visibility:hidden}.co #ve{visibility:visible}
 .toi{background:var(--nen);opacity:0}
 .man{background:linear-gradient(transparent 38%,color-mix(in srgb,var(--nen) 72%,transparent) 62%,var(--nen) 96%)}
 .doi .man{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--nen) 80%,transparent) 78%,var(--nen) 96%)}
@@ -35,7 +35,7 @@ h1{font:700 clamp(33px,9.6vw,92px)/1.16 P,serif;font-feature-settings:"lnum";col
 .nut .chinh{background:#f0cd74;color:#15182a}.nut a:hover{background:#f0cd74;color:#15182a}.nut .chinh:hover{background:#fbe6a6}
 .ky img{width:250px;height:auto;display:block;margin:0 auto 6px}
 .thu{max-width:680px;text-align:left}.thu p{margin-bottom:1em}.thu .goi{font:600 26px/1.35 P,serif;color:#f0cd74}.thu .ket{font-weight:600;color:#fff}
-.thu .ky{display:flex;align-items:center;gap:28px;margin-top:34px}.thu .ky img{margin:0;width:min(230px,42vw)}.thu .ky b{white-space:nowrap}.thu .ky p{margin:0}
+.thu .ky{margin-top:34px}.thu .ky img{margin:0 0 10px;width:min(270px,62vw)}.thu .ky b{white-space:nowrap}.thu .ky p{margin:0}
 .cd{position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));min-width:44px;height:44px;border:0;border-radius:4px;background:rgba(240,205,116,.16);color:#f6e3ad;font:600 16px B,sans-serif;display:grid;place-items:center;cursor:pointer;z-index:3}
 html:not(.dong) .cd{background:#f0cd74;color:#15182a;padding:0 18px}
 a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}

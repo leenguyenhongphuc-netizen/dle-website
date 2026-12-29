@@ -5,6 +5,7 @@
   // tên khách nằm sau dấu # nên không gửi lên máy chủ: #ten=Ông Nguyễn Văn A&cty=Công ty ABC
   const ten = $('[data-ten]'); if (ten) { try { const q = new URLSearchParams(location.hash.slice(1)), t = (q.get('ten') || '').trim().slice(0, 80), y = (q.get('cty') || '').trim().slice(0, 90); if (t) { ten.textContent = t; if (y) { const s = document.createElement('small'); s.textContent = y; ten.append(s); } } } catch { } }
   const con = $('[data-con]'); if (con) { const n = Math.ceil((new Date('2027-01-23T00:00:00+07:00') - Date.now()) / 864e5); if (n > 0) { con.textContent = n === 1 ? 'Ngày mai gặp nhau' : `Còn ${n} ngày nữa`; con.hidden = false; } }
+  let muc = 0, dv = 1, cham = 0, khungs = 0, rao = 1; // muc: 0 đủ nét, 1 và 2 giảm nét, 3 dùng ảnh thường thay cho WebGL
   let dinh = 0, vw, vh, dpr, cam = { x: 0, y: 0, s: 1 }, cuon = 0, dem = 0, chay = false, t0 = 0, truoc = 0, gio = .3, gieo = 0, cuonTruoc = 0, vong = -9;
   const dong = () => R.classList.contains('dong');
 
@@ -14,23 +15,22 @@
     const o = [], su = []; let L = 0; const them = (x, y) => { const z = o[o.length - 1]; if (z) L += Math.hypot(x - z[0], y - z[1]); o.push([x, y, L]); };
     for (let i = 0; i < P.length - 1; i++) { const p1 = P[i], p2 = P[i + 1], p0 = goc(i) ? p1 : P[i - 1], p3 = goc(i + 1) ? p2 : P[i + 2]; if (i && goc(i)) su.push(L);
       for (let j = 0; j < 10; j++) { const u = j / 10, f = k => .5 * (2 * p1[k] + (p2[k] - p0[k]) * u + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * u * u + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * u * u * u); them(f(0), f(1)); } }
-    them(...P[P.length - 1]); return { o, L, su, xung: [], ke: Math.random() * .5 }; });
+    them(...P[P.length - 1]); const nen = new Path2D(); o.forEach((p, i) => i ? nen.lineTo(p[0], p[1]) : nen.moveTo(p[0], p[1])); return { nen, o, L, su, xung: [], ke: Math.random() * .5 }; });
   const diem = (d, l) => { let a = 0, b = d.o.length - 1; while (b - a > 1) { const m = (a + b) >> 1; d.o[m][2] < l ? a = m : b = m; } const p = d.o[a], q = d.o[b], k = kep((l - p[2]) / (q[2] - p[2] || 1)); return [lerp(p[0], q[0], k), lerp(p[1], q[1], k)]; };
 
   // khung nhìn
   function khung() {
-    const ngang = vw > vh, m = ngang ? M.rong : M.dung, k = em(kep(cuon / Math.max(1, R.scrollHeight - vh))); let w, x;
+    const ngang = vw > vh, m = ngang ? M.rong : M.dung, k = em(kep(cuon / Math.max(1, rao))); let w, x;
     if (ngang) { w = Math.max(vw / (1 + m.l + m.r), vh * 1.05); x = (vw - w) * (m.l / (m.l + m.r || 1)); }
     else { w = Math.max(vw * m.w, vh * .6); x = kep(vw / 2 - lerp(m.fx, m.fb, k) * w, vw - w, 0); }
     const s = w / W0; let a = !ngang && m.chan ? Math.max(m.a, m.chan - dinh / s) : m.a; if (m.mo !== undefined && chay) a = lerp(m.mo, a, em(kep((dem - .5) / 3.4)));
     cam = { x, y: -lerp(a, m.b, k) * s, s };
-    toi.style.opacity = (kep(cuon / vh * 1.25) * .8).toFixed(3);
-    nut.classList.toggle('an', !ngang && cuon > vh * .4);
+    const o = (kep(cuon / vh * 1.25) * .8).toFixed(3); if (o !== toi.o) toi.style.opacity = toi.o = o; const an = !ngang && cuon > vh * .4; if (an !== nut.an1) nut.classList.toggle('an', nut.an1 = an);
     if (!R.classList.contains('co')) { tranh.style.width = 3 * w + 'px'; tranh.style.transform = `translate3d(${(x - w).toFixed(1)}px,${cam.y.toFixed(1)}px,0)`; }
   }
   function co() {
-    vw = innerWidth; vh = $('.canh').clientHeight || innerHeight; dinh = $('.logo').offsetTop - 6; R.style.setProperty('--chu', dinh + 'px'); dpr = Math.min(devicePixelRatio || 1, vw < 900 ? 2 : 1.5);
-    for (const k of [ve, bay]) { k.width = Math.round(vw * dpr); k.height = Math.round(vh * dpr); } if (g) gl.viewport(0, 0, ve.width, ve.height);
+    rao = R.scrollHeight - innerHeight; vw = innerWidth; vh = $('.canh').clientHeight || innerHeight; dinh = $('.logo').offsetTop - 6; R.style.setProperty('--chu', dinh + 'px'); dpr = Math.min(devicePixelRatio || 1, vw < 900 ? 1.75 : 1.25) * (muc ? .8 : 1); dv = Math.min(devicePixelRatio || 1, vw < 900 ? 1.6 : 1.2) * [1, .8, .62][Math.min(muc, 2)];
+    bay.width = Math.round(vw * dpr); bay.height = Math.round(vh * dpr); ve.width = Math.round(vw * dv); ve.height = Math.round(vh * dv); if (g) gl.viewport(0, 0, ve.width, ve.height);
   }
 
   // tranh sống lại
@@ -40,27 +40,26 @@ void main(){vec2 f=vec2(gl_FragCoord.x,S.y-gl_FragCoord.y),p=(f-C.xy)/C.z;float 
 vec2 K=vec2(2400.,2620.);vec3 m=texture2D(D,clamp(p/K,0.,1.)).rgb;
 float w=sin(t*1.25+p.x*.006+p.y*.003)+.5*sin(t*2.7+p.x*.015-p.y*.01);
 vec2 o=m.r*(4.+13.*gio)*vec2(w,.45*cos(t*1.6+p.x*.01))+m.g*vec2(sin(t*.34+p.y*.010+p.x*.0016)*11.,cos(t*.27+p.x*.007)*6.);
-vec3 c=texture2D(A,clamp((p+o)/K,0.,1.)).rgb;float d=distance(p,mt.xy),a=atan(p.y-mt.y,p.x-mt.x);
-float anh=pow(.5+.5*sin(a*2.+t*.45+d*.0016),7.)*.42,v=exp(-pow((d-vong)/64.,2.))*step(0.,vong)*(1.-vong/(mt.z*1.25));
-c+=c*m.b*(anh+max(v,0.)*1.15)*(1.-.62*dot(c,vec3(.3,.6,.1)));c+=c*.07*sin(t*.9)*exp(-d/500.);
+vec3 c=texture2D(A,clamp((p+o)/K,0.,1.)).rgb;float d=distance(p,mt.xy);
+if(m.b>.02){float a=atan(p.y-mt.y,p.x-mt.x),anh=pow(.5+.5*sin(a*2.+t*.45+d*.0016),7.)*.42,z=(d-vong)/64.,v=vong<0.?0.:exp(-z*z)*(1.-vong/(mt.z*1.25));c+=c*m.b*(anh+max(v,0.)*1.15)*(1.-.62*dot(c,vec3(.3,.6,.1)));}c+=c*.07*sin(t*.9)*exp(-d/500.);
 float q=smoothstep(mo*3400.,mo*3400.-900.,d);vec3 x=vec3(dot(c,vec3(.3,.5,.2)))*vec3(.13,.17,.30);c=mix(x,c,q);
 c*=1.-.5*smoothstep(0.,700.,n);c=mix(c,nen,smoothstep(2250.,2600.,p.y));gl_FragColor=vec4(c,1.);}`;
-  const anh = f => new Promise((ok, no) => { const i = new Image; i.onload = () => ok(i); i.onerror = no; i.src = base + f; });
+  const anh = f => new Promise((ok, no) => { const i = new Image; i.onload = () => (i.decode ? i.decode() : Promise.resolve()).then(() => ok(i), () => ok(i)); i.onerror = no; i.src = base + f; });
   async function gldung() {
-    gl = ve.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' }); if (!gl) return;
+    const tc = { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }; gl = ve.getContext('webgl2', tc) || ve.getContext('webgl', tc); if (!gl) return;
     const lon = (vw > vh ? vw * .8 : vw * 1.4) * Math.min(devicePixelRatio || 1, 2) > 1500 && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096;
     const [A, D] = await Promise.all([anh(M.tranh + (lon ? '' : '-m') + '.webp'), anh(M.tranh + '-d.webp')]);
     const P = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, 'attribute vec2 v;void main(){gl_Position=vec4(v,0.,1.);}'], [gl.FRAGMENT_SHADER, FS]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(P, h); }
     gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) { gl = null; return; } gl.useProgram(P);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(P, 0, 'v'); const l = gl.getAttribLocation(P, 'v'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
-    [A, D].forEach((i, k) => { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [q, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, q, v); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, i); });
+    [A, D].forEach((i, k) => { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [q, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, q, v); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, i); if (gl.texStorage2D) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); } });
     g = {}; for (const u of ['A', 'D', 'C', 'S', 't', 'mo', 'gio', 'vong', 'mt', 'nen']) g[u] = gl.getUniformLocation(P, u);
     gl.uniform1i(g.A, 0); gl.uniform1i(g.D, 1); gl.uniform3f(g.mt, ...M.sun); gl.uniform3f(g.nen, ...M.nen.map(x => x / 255)); gl.viewport(0, 0, ve.width, ve.height);
   }
   ve.addEventListener('webglcontextlost', () => { g = null; R.classList.remove('co'); });
   const mo = () => em(kep((dem - .75) / 1.9));
   function veTranh() {
-    if (!g) return; gl.uniform2f(g.S, ve.width, ve.height); gl.uniform3f(g.C, cam.x * dpr, cam.y * dpr, cam.s * dpr); gl.uniform1f(g.t, dem); gl.uniform1f(g.mo, mo()); gl.uniform1f(g.gio, gio); gl.uniform1f(g.vong, dem - vong < 2.6 ? (dem - vong) / 2.6 * M.sun[2] * 1.25 : -1); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!g) return; gl.uniform2f(g.S, ve.width, ve.height); gl.uniform3f(g.C, cam.x * dv, cam.y * dv, cam.s * dv); gl.uniform1f(g.t, dem); gl.uniform1f(g.mo, mo()); gl.uniform1f(g.gio, gio); gl.uniform1f(g.vong, dem - vong < 2.6 ? (dem - vong) / 2.6 * M.sun[2] * 1.25 : -1); gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (!R.classList.contains('co')) R.classList.add('co');
   }
 
@@ -84,8 +83,8 @@ c*=1.-.5*smoothstep(0.,700.,n);c=mix(c,nen,smoothstep(2250.,2600.,p.y));gl_FragC
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.lineJoin = 'round'; const b = Math.max(1, 1.15 / cam.s / 1.6);
     for (const [h, x] of lat) { const f = manh * (h < 0 ? .5 : 1), s = cam.s * dpr; c.setTransform(s * h, 0, 0, s, (cam.x + x * cam.s) * dpr, cam.y * dpr);
       for (const d of DAY) {
-        c.globalAlpha = f * (.16 + .1 * anh); c.strokeStyle = '#ffd98a'; c.lineWidth = 3.4 * b; duong(d, 0, d.L); c.stroke();
-        for (const u of d.xung) { const e = u.l, dai = 420; for (let i = 0; i < 5; i++) { const a = kep(e - dai * (1 - i / 5), 0, d.L), z = kep(e, 0, d.L); if (z - a < 2) continue; duong(d, a, z); c.globalAlpha = f * .13; c.strokeStyle = '#7fb8ff'; c.lineWidth = (6 + i * 3.4) * b; c.stroke(); c.globalAlpha = f * .26; c.strokeStyle = '#fff0c0'; c.lineWidth = (1.6 + i * .7) * b; c.stroke(); }
+        c.globalAlpha = f * (.16 + .1 * anh); c.strokeStyle = '#ffd98a'; c.lineWidth = 3.4 * b; c.stroke(d.nen);
+        for (const u of d.xung) { const e = u.l, dai = 420; for (let i = 0; i < 4; i++) { const a = kep(e - dai * (1 - i / 4), 0, d.L), z = kep(e, 0, d.L); if (z - a < 2) continue; duong(d, a, z); c.globalAlpha = f * .16; c.strokeStyle = '#7fb8ff'; c.lineWidth = (6 + i * 4.2) * b; c.stroke(); c.globalAlpha = f * .32; c.strokeStyle = '#fff0c0'; c.lineWidth = (1.6 + i * .9) * b; c.stroke(); }
           if (e < d.L) { const p = diem(d, e), r = (58 + 10 * Math.sin(dem * 40 + e)) * b; c.globalAlpha = f; c.drawImage(sang, p[0] - r, p[1] - r, r * 2, r * 2); } }
         for (const l of d.su) { const p = diem(d, l), r = 26 * b; c.globalAlpha = f * (.25 + .25 * anh); c.drawImage(sang, p[0] - r, p[1] - r, r * 2, r * 2); }
       }
@@ -100,13 +99,21 @@ c*=1.-.5*smoothstep(0.,700.,n);c=mix(c,nen,smoothstep(2250.,2600.,p.y));gl_FragC
       for (const u of d.xung) { const l = u.l; u.l += nhanh * dt; for (const s of d.su) if (l < s && u.l >= s) { const p = diem(d, s); for (let k = 0; k < 6; k++) { const a = Math.random() * 6.3, w = 120 + Math.random() * 260; TIA.push({ x: p[0], y: p[1], vx: Math.cos(a) * w, vy: Math.sin(a) * w, t: .25 + Math.random() * .3 }); } } if (l < d.L && u.l >= d.L && i < 4 && dem - vong > 4.2) vong = dem; }
       d.xung = d.xung.filter(u => u.l < d.L + 440); });
     for (const q of TIA) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 500 * dt; } TIA = TIA.filter(q => q.t > 0);
-    const so = Math.round((vw < 700 ? 30 : 58) * kep((dem - 1.3) / 2.2)); while (CANH.length < so) CANH.push(moi({}));
+    const so = Math.round((muc > 2 ? 22 : vw < 700 ? 26 : 46) * kep((dem - 1.3) / 2.2)); while (CANH.length < so) CANH.push(moi({}));
     for (const p of CANH) { p.tuoi += dt; const g2 = gio * (.8 + .4 * Math.sin(dem * .9 + p.y * .008)); p.vx = lerp(p.vx, -(26 + 250 * g2) * p.z, 1 - Math.exp(-dt * 1.6)); p.vy = lerp(p.vy, (p.ro + 22 * Math.sin(dem * 1.3 + p.f * .6) - 60 * g2 * Math.sin(dem * .7 + p.x * .006)) * p.z, 1 - Math.exp(-dt * 2)); p.x += p.vx * dt; p.y += p.vy * dt - (p.dc || 0); p.r += p.vr * dt * (1 + 2 * g2); p.f += p.vf * dt * (1 + g2); if (p.x < -50 || p.y > vh + 40 || p.y < -200) moi(p); }
     if (CANH.length > 90) CANH.splice(0, CANH.length - 90);
   }
   function xoa() { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, bay.width, bay.height); }
+  // máy yếu thì tự giảm nét dần, cuối cùng dùng ảnh thường: giữ chuyển động đều quan trọng hơn độ nét
+  let deu = .016;
+  let tong = 0, tbTruoc = 0, thoi = false;
+  function nhe(d) {
+    if (thoi || dem < .6) return; tong += d; if (d > .024) cham++; if (++khungs < 24) return; const tb = tong / khungs, x = cham > 13; khungs = cham = tong = 0; if (!x) return;
+    if (muc && tb < .04 && tb > tbTruoc * .92) { muc = 0; thoi = true; co(); return; } // giảm nét mà không nhanh hơn: máy đang tự giới hạn 30 hình mỗi giây để tiết kiệm pin
+    tbTruoc = tb; muc = Math.min(3, muc + (tb > .042 ? 2 : 1)); if (muc > 2) { thoi = true; g = null; R.classList.remove('co'); CANH.length = Math.min(CANH.length, 22); } co();
+  }
   function hinh(n) {
-    if (!chay) return; const dt = Math.min(.05, (n - truoc) / 1000 || .016); truoc = n; dem += dt; cuon = scrollY; khung(); buoc(dt); veTranh(); xoa(); veDay(1 - .82 * kep(cuon / vh * 1.25)); for (const p of CANH) veCanh(p);
+    if (!chay) return; const tho = Math.min(.05, (n - truoc) / 1000 || .016), dt = deu = lerp(deu, tho, .2); truoc = n; nhe(tho); dem += dt; cuon = scrollY; khung(); buoc(dt); veTranh(); xoa(); veDay(1 - .82 * kep(cuon / vh * 1.25)); for (const p of CANH) veCanh(p);
     if (dem > 1.5) R.classList.add('sang'); requestAnimationFrame(hinh);
   }
   // bản tĩnh: tranh đủ sáng, dây có điện, vài cánh mai đứng yên
@@ -120,5 +127,5 @@ c*=1.-.5*smoothstep(0.,700.,n);c=mix(c,nen,smoothstep(2250.,2600.,p.y));gl_FragC
   // chạm vào tranh: gió nổi lên, cánh mai tung ra
   addEventListener('pointerdown', e => { if (!chay || e.target.closest('a,button')) return; gieo = .9; for (let i = 0; i < 9; i++) { const p = moi({}, e.clientX + (Math.random() - .5) * 40, e.clientY + (Math.random() - .5) * 40); p.vx = (Math.random() - .5) * 420; p.vy = -Math.random() * 260; p.tuoi = .3; CANH.push(p); } });
   setTimeout(() => R.classList.add('sang'), 4500);
-  co(); khung(); batdau(); document.fonts?.ready.then(() => { co(); if (!chay) tinh(); }); window.THIEPDO = () => ({ dem, co: R.classList.contains('co'), n: CANH.length });
+  co(); khung(); batdau(); document.fonts?.ready.then(() => { co(); if (!chay) tinh(); }); window.THIEPDO = () => ({ dem, muc, co: R.classList.contains('co'), n: CANH.length });
 })();

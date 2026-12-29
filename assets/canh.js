@@ -5,7 +5,7 @@
   const doc = matchMedia('(max-width:699px),(max-aspect-ratio:4/5)');
   const noi = (b, x) => { let i = 1; while (i < b.length - 1 && x > b[i][0]) i++; const [a, u] = b[i - 1], [c, v] = b[i]; return u + (v - u) * em(kep((x - a) / (c - a))); };
   const hien = (e, o) => { e.style.opacity = o.toFixed(3); e.style.visibility = o < .01 ? 'hidden' : 'visible'; };
-  let c = null;
+  let c = null, cao = 0; addEventListener('resize', () => { cao = 0; });
 
   // phần chung của hai cảnh toàn màn hình: lời chào mờ đi, lời dẫn hiện ra, vạch mốc chạy
   const chung = (n, p, k) => {
@@ -78,10 +78,10 @@
       else Object.assign(n, { ve: lap, phai: 1, den: i => [.22, .46, .7, .93][i], tam: [[0, .73], [.3, .73], [.5, .7], [.55, .6], [.7, .8], [.76, .6], [.9, .78], [1, .73]] });
       n.nut.forEach((b, i) => b.onclick = () => scrollTo({ top: e.offsetTop + n.den(i) * (e.offsetHeight - n.mk.offsetHeight), behavior: 'smooth' }));
     }
-    c = n;
+    c = n; DLE.san(e);
   });
   DLE.ve.push(moi => {
     if (!c || !moi) return; const r = c.e.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) return;
-    const d = $('[data-top]').offsetHeight; c.ve(c, kep((d - r.top) / Math.max(1, r.height - c.mk.clientHeight)));
+    const d = cao ||= $('[data-top]').offsetHeight; c.ve(c, kep((d - r.top) / Math.max(1, r.height - c.mk.clientHeight)));
   });
 }

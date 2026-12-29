@@ -5,13 +5,17 @@ window.DLE = { mo: [], ve: [] };
   const kep = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), doan = (p, a, b) => kep((p - a) / (b - a)), em = t => t * t * (3 - 2 * t), pha = (a, b, t) => a + (b - a) * t;
   const T = (e, x, y, s) => { e.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)${s === undefined ? '' : ` scale(${s.toFixed(4)})`}`; };
   const GOC = root.dataset.assets, R = 580 / 1900, KHE = .51, SAN = .543; // tỉ lệ xe, chỗ đặt tủ, mặt sàn xe
-  let m = null, ngay = null, tp = null, kv = null;
+  let m = null, ngay = null, tp = null, kv = null, dau = 0; const DAU = () => dau ||= parseFloat(getComputedStyle(root).getPropertyValue('--dau')) || 72;
+  addEventListener('resize', () => { dau = 0; });
+  // giải nén ảnh của cảnh trước khi cuộn tới, để không khựng ở khung hình đầu tiên có ảnh
+  DLE.san = e => dong && (window.requestIdleCallback || setTimeout)(() => e.querySelectorAll('.lp img,.vs img,.khu img,.canhx img,.phong img,.cotd img,figure img').forEach(i => { i.loading = 'eager'; i.decode?.().catch(() => {}); }));
 
   DLE.mo.push(p => {
     m = null; ngay = null; const e = $('[data-mo]', p), g = $('[data-nd]', p), t = $('[data-tp]', p);
     tp = t && dong ? { e: t, o: $$('i', t), s: $('[data-tpp]', t), v: -1 } : null;
     if (g) { const q = s => $(s, g); ngay = { e: g, mk: q('.mk'), sc: q('.sc'), lp: $$('.lp', g), hd: q('.hd'), ke: q('.ke'), li: $$('.ke li', g), gio: q('.gio2'), mt: q('.mattroi'), quang: q('.quang'), dem: q('.dem1'), nap: $$('[data-nap]', g), pt: q('[data-pt]'), th: q('[data-thanh]'), n2: q('.n2'), n3: q('.n3'), vach: q('.moc2 b'), nut: $$('[data-den]', g), p: -1 };
       ngay.nut.forEach((b, i) => b.onclick = () => scrollTo({ top: g.offsetTop + NUT[i] * (g.offsetHeight - ngay.mk.offsetHeight), behavior: 'smooth' })); if (!dong) venang(.02, 1); }
+    if (g) DLE.san(g); if (e) DLE.san(e);
     if (!e || !dong) return;
     const q = s => $(s, e); m = { e, mk: q('.mk'), h1: q('h1'), chu: [q('.t1'), ...$$('.to b', e), q('.t2'), q('.moi1')], khe: q('[data-khe]'), canh: q('.canhx'), anh: q('.canhx img'), cot: q('.daycot'), nen: q('.nen'), vach: q('.vach'), xe: q('.xe'), banh: $$('.banh i', e), nhoe: $$('.nhoe', e), treo: q('.treo'), lac: q('.lac'), moc: q('.moccau'), tu: q('.tu1'), tin: q('.tin'), bai: $$('.tin article', e), toi: q('.toi'), phong: q('.phong'), qua: q('.qua'), p: -1 };
     m.qua.onclick = () => scrollTo({ top: e.offsetTop + e.offsetHeight - innerHeight, behavior: 'auto' });
@@ -69,13 +73,13 @@ window.DLE = { mo: [], ve: [] };
   function venang(p) {
     const n = ngay, g = noi(MOC, p), W = n.mk.clientWidth, w = n.sc.clientWidth, h = n.sc.clientHeight;
     // bốn ảnh cùng góc máy chồng lên nhau, ảnh sau hiện dần theo giờ; lúc mất điện thì tắt phụt, chớp một nhịp
-    const cup = p < .845 ? 0 : p < .85 ? .75 : p < .855 ? .2 : 1; [1, em(doan(g, 7, 9.6)), em(doan(g, 15.6, 18)), cup].forEach((o, i) => { n.lp[i].style.opacity = o; n.lp[i].style.visibility = o ? '' : 'hidden'; });
-    n.dem.style.opacity = cup === 1 ? 0 : em(doan(g, 18.3, 20.8)) * .6;
+    const cup = p < .845 ? 0 : p < .85 ? .75 : p < .855 ? .2 : 1; [1, em(doan(g, 7, 9.6)), em(doan(g, 15.6, 18)), cup].forEach((o, i, a) => { n.lp[i].style.opacity = o; n.lp[i].style.visibility = o && a.indexOf(1, i + 1) < 0 ? '' : 'hidden'; });
+    const de = cup === 1 ? 0 : em(doan(g, 18.3, 20.8)) * .6; n.dem.style.opacity = de; n.dem.style.visibility = de ? '' : 'hidden';
     // mặt trời mọc sau đồi bên trái, lên cao rồi lặn cạnh cột điện
     const k = (g - 5.75) / 12.35, x = w * pha(m1() ? .49 : .56, .79, k), y = h * (.468 - Math.sin(Math.PI * kep(k, -.1, 1.1)) * (m1() ? .22 : Math.min(.335, .468 - (Math.max(0, h - n.mk.clientHeight) + 84) / h))), thap = 1 - em(kep(Math.sin(Math.PI * kep(k)) * 2.2)), co = g < 18.6;
-    n.mt.style.transform = n.quang.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; n.mt.style.visibility = n.quang.style.visibility = co ? '' : 'hidden'; n.mt.style.setProperty('--am', thap.toFixed(3)); n.quang.style.opacity = co ? (.45 + thap * .5) * (1 - em(doan(g, 18, 18.6))) : 0;
+    n.mt.style.transform = n.quang.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; n.mt.parentNode.style.visibility = n.mt.style.visibility = n.quang.style.visibility = co ? '' : 'hidden'; { const a = (Math.round(thap * 20) / 20).toFixed(2); if (a !== n.am) n.mt.style.setProperty('--am', n.am = a); } n.quang.style.opacity = co ? (.45 + thap * .5) * (1 - em(doan(g, 18, 18.6))) : 0;
     // pin nạp và xả
-    const v = noi(SAC, g); n.nap.forEach((r, i) => { const [a, b] = [[1112, 1424], [1078, 1362], [1046, 1296]][i]; r.setAttribute('y', (b - (b - a) * v / 100).toFixed(1)); }); n.pt.textContent = Math.round(v) + '%'; n.th.style.transform = `scaleX(${(v / 100).toFixed(3)})`;
+    const v = noi(SAC, g); const vv = Math.round(v * 4) / 4; if (vv !== n.vv) n.vv = vv, n.nap.forEach((r, i) => { const [a, b] = [[1112, 1424], [1078, 1362], [1046, 1296]][i]; r.setAttribute('y', (b - (b - a) * vv / 100).toFixed(1)); }); if (Math.round(v) !== n.pv) n.pt.textContent = (n.pv = Math.round(v)) + '%'; n.th.style.transform = `scaleX(${(v / 100).toFixed(3)})`;
     const tt = g < 8.6 ? 0 : g < 16.6 ? 1 : p < .845 ? 2 : 3; if (tt !== n.tt) { n.tt = tt; n.e.dataset.tt = 'stdm'[tt]; n.li.forEach((l, i) => l.classList.toggle('on', i === tt)); n.nut.forEach((b, i) => b.setAttribute('aria-pressed', i === tt)); }
     if (!dong) return;
     const ph = Math.round(g * 60), gio = String(ph / 60 | 0).padStart(2, '0') + ':' + String(ph % 60).padStart(2, '0'); if (gio !== n.g) n.gio.textContent = n.g = gio;
@@ -100,8 +104,8 @@ window.DLE = { mo: [], ve: [] };
   dokv(); addEventListener('resize', dokv);
   DLE.ve.push(moi => {
     if (kv && moi) { const r = kv.e.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { const v = kep((innerHeight - r.top) / Math.min(r.height * 1.12, innerHeight * .98)); if (v !== kv.v) { kv.v = v; vuon(v); } } }
-    if (m) { const r = m.e.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { if (Math.abs(m.mk.clientHeight - m.H) > 90 || m.mk.clientWidth !== m.W) do_(); const d = parseFloat(getComputedStyle(root).getPropertyValue('--dau')) || 72, p = kep((d - r.top) / Math.max(1, r.height - m.H)); if (p !== m.p || p < .2) { m.p = p; ve(p, performance.now()); } } }
-    if (ngay && dong) { const r = ngay.e.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { const d = parseFloat(getComputedStyle(root).getPropertyValue('--dau')) || 72, p = kep((d - r.top) / Math.max(1, r.height - ngay.mk.clientHeight)); if (p !== ngay.p || moi) { ngay.p = p; venang(p); } } }
+    if (m) { const r = m.e.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { if (Math.abs(m.mk.clientHeight - m.H) > 90 || m.mk.clientWidth !== m.W) do_(); const d = DAU(), p = kep((d - r.top) / Math.max(1, r.height - m.H)); if (p !== m.p || p < .2) { m.p = p; ve(p, performance.now()); } } }
+    if (ngay && dong) { const r = ngay.e.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { const d = DAU(), p = kep((d - r.top) / Math.max(1, r.height - ngay.mk.clientHeight)); if (p !== ngay.p || moi) { ngay.p = p; venang(p); } } }
     if (tp && moi) { const r = tp.e.getBoundingClientRect(), v = Math.round(kep((innerHeight * .92 - r.top) / (Math.min(r.height, innerHeight) * .95)) * 100); if (v !== tp.v) { tp.v = v; tp.s.textContent = v; tp.o.forEach((o, i) => o.classList.toggle('on', v / 100 * 16 > +o.style.getPropertyValue('--n') + .5)); } }
   });
 }
