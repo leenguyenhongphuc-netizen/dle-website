@@ -3,9 +3,9 @@
   const M = window.THIEP, R = document.documentElement, $ = s => document.querySelector(s), W0 = 2400, H0 = 2620, kep = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), em = x => x * x * (3 - 2 * x), lerp = (a, b, k) => a + (b - a) * k;
   const base = $('main').dataset.assets, tranh = $('.tranh'), ve = $('#ve'), bay = $('#bay'), nut = $('.cd'), toi = $('.toi'), man = $('.man'), c = bay.getContext('2d');
   // tên khách nằm sau dấu # nên không gửi lên máy chủ: #ten=Ông Nguyễn Văn A&cty=Công ty ABC
-  const ten = $('[data-ten]'); if (ten) { try { const q = new URLSearchParams(location.hash.slice(1)), t = (q.get('ten') || '').trim().slice(0, 80), y = (q.get('cty') || '').trim().slice(0, 90); if (t) { ten.textContent = t; if (y) { const s = document.createElement('small'); s.textContent = y; ten.append(s); } } } catch { } }
+  const ten = $('[data-ten]'); if (ten) { try { const q = new URLSearchParams(location.hash.slice(1)), t = (q.get('ten') || '').trim().slice(0, 80), y = (q.get('cty') || '').trim().slice(0, 90); if (t) { ten.textContent = t; ten.classList.toggle('dai', t.length > 21); } if (y) { const e = $('[data-cty]'); e.textContent = y; e.hidden = $('[data-dd]').hidden = false; } } catch { } }
   const con = $('[data-con]'); if (con) { const n = Math.ceil((new Date('2027-01-23T00:00:00+07:00') - Date.now()) / 864e5); if (n > 0) { con.textContent = n === 1 ? 'Ngày mai gặp nhau' : `Còn ${n} ngày nữa`; con.hidden = false; } }
-  let muc = 0, dv = 1, cham = 0, khungs = 0, rao = 1; // muc: 0 đủ nét, 1 và 2 giảm nét, 3 dùng ảnh thường thay cho WebGL
+  let logo = 0, muc = 0, dv = 1, cham = 0, khungs = 0, rao = 1; // muc: 0 đủ nét, 1 và 2 giảm nét, 3 dùng ảnh thường thay cho WebGL
   let dinh = 0, vw, vh, dpr, cam = { x: 0, y: 0, s: 1 }, cuon = 0, dem = 0, chay = false, t0 = 0, truoc = 0, gio = .3, gieo = 0, cuonTruoc = 0, vong = -9;
   const dong = () => R.classList.contains('dong');
 
@@ -23,20 +23,21 @@
     const ngang = vw > vh, m = ngang ? M.rong : M.dung, k = em(kep(cuon / Math.max(1, rao))); let w, x;
     if (ngang) { w = Math.max(vw / (1 + m.l + m.r), vh * 1.05); x = (vw - w) * (m.l / (m.l + m.r || 1)); }
     else { w = Math.max(vw * m.w, vh * .6); x = kep(vw / 2 - lerp(m.fx, m.fb, k) * w, vw - w, 0); }
-    const s = w / W0; let a = !ngang && m.chan ? Math.max(m.a, m.chan - dinh / s) : m.a; if (m.mo !== undefined && chay) a = lerp(m.mo, a, em(kep((dem - .5) / 3.4)));
+    const s = w / W0; let a = !ngang && m.chan ? Math.max(m.a, m.chan - dinh / s) : !ngang && m.tren ? Math.min(m.a, m.tren - (logo + 12) / s) : m.a; if (m.mo !== undefined && chay) a = lerp(m.mo, a, em(kep((dem - .5) / 3.4)));
     cam = { x, y: -lerp(a, m.b, k) * s, s };
     const o = (kep(cuon / vh * 1.25) * .8).toFixed(3); if (o !== toi.o) toi.style.opacity = toi.o = o; const an = !ngang && cuon > vh * .4; if (an !== nut.an1) nut.classList.toggle('an', nut.an1 = an);
     if (!R.classList.contains('co')) { tranh.style.width = 3 * w + 'px'; tranh.style.transform = `translate3d(${(x - w).toFixed(1)}px,${cam.y.toFixed(1)}px,0)`; }
   }
   function co() {
-    rao = R.scrollHeight - innerHeight; vw = innerWidth; vh = $('.canh').clientHeight || innerHeight; dinh = $('.logo').offsetTop - 6; R.style.setProperty('--chu', dinh + 'px'); dpr = Math.min(devicePixelRatio || 1, vw < 900 ? 1.75 : 1.25) * (muc ? .8 : 1); dv = Math.min(devicePixelRatio || 1, vw < 900 ? 1.6 : 1.2) * [1, .8, .62][Math.min(muc, 2)];
+    { const l = $('.logo'); logo = l.offsetTop + l.offsetHeight; }
+    rao = R.scrollHeight - innerHeight; vw = innerWidth; vh = $('.canh').clientHeight || innerHeight; dinh = ($('.chu') || $('.logo')).offsetTop - 6; R.style.setProperty('--chu', dinh + 'px'); dpr = Math.min(devicePixelRatio || 1, vw < 900 ? 1.75 : 1.25) * (muc ? .8 : 1); dv = Math.min(devicePixelRatio || 1, vw < 900 ? 1.6 : 1.2) * [1, .8, .62][Math.min(muc, 2)];
     bay.width = Math.round(vw * dpr); bay.height = Math.round(vh * dpr); ve.width = Math.round(vw * dv); ve.height = Math.round(vh * dv); if (g) gl.viewport(0, 0, ve.width, ve.height);
   }
 
   // tranh sống lại
   let gl = null, g = null;
   const FS = `precision highp float;uniform sampler2D A,D;uniform vec3 C;uniform vec2 S;uniform float t,mo,gio,vong;uniform vec3 mt,nen;
-void main(){vec2 f=vec2(gl_FragCoord.x,S.y-gl_FragCoord.y),p=(f-C.xy)/C.z;float n=max(max(-p.x,p.x-2400.),0.);p.x=p.x<0.?-p.x:p.x>2400.?4800.-p.x:p.x;
+void main(){vec2 f=vec2(gl_FragCoord.x,S.y-gl_FragCoord.y),p=(f-C.xy)/C.z;float n=max(max(-p.x,p.x-2400.),0.);p.x=p.x<0.?-p.x:p.x>2400.?4800.-p.x:p.x;p.y=abs(p.y);
 vec2 K=vec2(2400.,2620.);vec3 m=texture2D(D,clamp(p/K,0.,1.)).rgb;
 float w=sin(t*1.25+p.x*.006+p.y*.003)+.5*sin(t*2.7+p.x*.015-p.y*.01);
 vec2 o=m.r*(4.+13.*gio)*vec2(w,.45*cos(t*1.6+p.x*.01))+m.g*vec2(sin(t*.34+p.y*.010+p.x*.0016)*11.,cos(t*.27+p.x*.007)*6.);
@@ -79,7 +80,7 @@ c*=1.-.5*smoothstep(0.,700.,n);c=mix(c,nen,smoothstep(2250.,2600.,p.y));gl_FragC
   // dòng điện
   const duong = (d, a, b) => { c.beginPath(); let p = diem(d, a); c.moveTo(p[0], p[1]); for (const q of d.o) if (q[2] > a && q[2] < b) c.lineTo(q[0], q[1]); p = diem(d, b); c.lineTo(p[0], p[1]); };
   function veDay(manh) {
-    const anh = .5 + .5 * Math.sin(dem * 2.1), lat = [[1, 0]]; if (cam.x > 1) lat.push([-1, 0]); if (cam.x + W0 * cam.s < vw - 1) lat.push([-1, 2 * W0]);
+    const anh = .5 + .5 * Math.sin(dem * 2.1), lat = [[1, 0]]; if (cam.x > 1) lat.push([-1, 0]); if (cam.x + W0 * cam.s < vw - 1 && !(M.motben && vw > vh)) lat.push([-1, 2 * W0]);
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.lineJoin = 'round'; const b = Math.max(1, 1.15 / cam.s / 1.6);
     for (const [h, x] of lat) { const f = manh * (h < 0 ? .5 : 1), s = cam.s * dpr; c.setTransform(s * h, 0, 0, s, (cam.x + x * cam.s) * dpr, cam.y * dpr);
       for (const d of DAY) {
