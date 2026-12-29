@@ -114,7 +114,7 @@
     addEventListener('hashchange', () => { if (location.hash === '#noi-dung') return; go(); }); document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (e.defaultPrevented) return; if (a) fwd = true; if (a && a.hash.slice(1) === now) { e.preventDefault(); fwd = false; arrive(page); if (!a.closest('.poles')) scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); } });
     show(key());
   } else { const s = sessionStorage; try { pending = s.getItem('loc'); wanted = s.getItem('can'); sector = s.getItem('nganh'); s.removeItem('nganh'); s.removeItem('loc'); s.removeItem('can'); addEventListener('pagehide', () => { if (sector) s.setItem('nganh', sector); if (pending) s.setItem('loc', pending); if (wanted) s.setItem('can', wanted); }); } catch { } setup(views[0]); arrive(views[0]); const goc = $('meta[name=goc]')?.content || '', p = location.pathname.slice(goc.length); back.hidden = p === '/'; back.onclick = () => { let same = false; try { same = new URL(document.referrer).origin === location.origin; } catch { } if (same && history.length > 1) history.back(); else location.href = goc + (/^\/(san-pham|nang-luong|tin-tuc|thi-cong)\/./.test(p) ? p.split('/').slice(0, 2).join('/') + '/' : '/'); }; }
-  // lời chúc năm mới: bản xem thử, chỉ bật khi địa chỉ có ?tet=1. Phúc duyệt thì bỏ điều kiện này.
-  if (/[?&]tet\b/.test(location.search)) { const s = document.createElement('script'); s.src = ASSET + 'chuc.js?v=3'; document.body.append(s); }
+  // popup chúc mừng năm mới: chỉ ở trang chủ, tự ngừng sau ngày 20/02/2027. ?tet=1 để xem lại, ?chuc=0 để tắt khi kiểm tra
+  if (Date.now() < Date.parse('2027-02-21T00:00:00+07:00') && $('[data-mo]') && !/[?&]chuc=0/.test(location.search)) { const s = document.createElement('script'); s.src = ASSET + 'chuc.js?v=4'; document.body.append(s); }
   requestAnimationFrame(loop);
 }
